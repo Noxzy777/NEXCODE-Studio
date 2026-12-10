@@ -1,11 +1,16 @@
-# Open-source release checklist
+# Public source publication notes
 
-- [ ] Choose the project license and add its full license text.
-- [ ] Add license/notice attribution for every dependency and bundled asset.
-- [ ] Generate and commit the official Gradle wrapper (`gradlew`, `gradlew.bat`, wrapper JAR and properties).
-- [ ] Run `testDebugUnitTest` and `assembleDebug` in CI.
-- [ ] Run on physical devices covering at least API 26, a current Android release, and multiple document providers.
-- [ ] Test read-only folders, provider revocation, renamed URIs, delete/create unsupported providers, low storage and large files.
-- [ ] Add a privacy policy before adding telemetry, cloud AI or analytics.
-- [ ] Add signed release process and document debug vs release builds.
-- [ ] Publish changelog, known limitations and source attribution.
+NEXCODE Studio's source code is publicly viewable on GitHub, but the current project license is **All Rights Reserved**. This is not an open-source release and does not grant permission to copy, modify, redistribute, or commercially use the code.
+
+For each published version, verify that:
+
+- The source tree corresponds to the release tag.
+- The release notes describe the app and state its real limitations.
+- Every downloadable APK is labeled as DEBUG or production.
+- Package metadata and version numbers match the release.
+- SHA-256 checksums are calculated from the exact uploaded files.
+- No API keys, passwords, signing keys, local SDK paths, or private project files are included.
+- Third-party notices are complete and match the dependencies and bundled assets.
+- Build, test, lint, and device-validation results are reported separately and accurately.
+
+See [Release process](RELEASE.md), [Testing](TESTING.md), and [Third-party notices](THIRD_PARTY_NOTICES.md).
