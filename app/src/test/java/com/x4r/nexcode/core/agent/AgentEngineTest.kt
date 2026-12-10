@@ -156,10 +156,11 @@ class AgentEngineTest {
     }
 
     private class QueueProvider(
-        private vararg val responses: AiToolTurnResponse
+        vararg responses: AiToolTurnResponse
     ) : ToolCallingAiProvider {
         override val supportsToolCalling = true
         val histories = mutableListOf<List<AiToolMessage>>()
+        private val queuedResponses = responses.toList()
         private var index = 0
 
         override suspend fun generateToolTurn(
@@ -168,7 +169,7 @@ class AgentEngineTest {
             history: List<AiToolMessage>
         ): AiToolTurnResponse {
             histories += history.toList()
-            return responses.getOrElse(index++) {
+            return queuedResponses.getOrElse(index++) {
                 AiToolTurnResponse("Sem mais respostas configuradas.", emptyList(), "stop")
             }
         }
