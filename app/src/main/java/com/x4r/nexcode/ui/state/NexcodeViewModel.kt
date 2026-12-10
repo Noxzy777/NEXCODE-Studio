@@ -1726,6 +1726,10 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
         }
         val providerSafeGoal = SecretRedactor.redact(trimmed)
         val generation = ++agentRunGeneration
+        activeAgentEngine?.cancel()
+        activeAgentEngine = null
+        pendingAgentApprovalDecision?.complete(false)
+        pendingAgentApprovalDecision = null
         agentJob?.cancel()
         // 0.9.9, H-03: the plan stores the goal in memory/UI — send it the
         // redacted goal, same as the copy that goes to the provider.
@@ -1734,6 +1738,7 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
             copy(
                 agentPlan = plan,
                 proposedDiffs = emptyList(),
+                pendingAgentApproval = null,
                 isAgentRunning = false,
                 editorTab = EditorTab.CHAT
             )
