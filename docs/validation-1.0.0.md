@@ -45,7 +45,7 @@ A prebuilt DEBUG APK was located separately from the failed `assembleDebug` atte
 
 ## Still to verify
 
-- Install and exercise the APK on physical Android devices, including the target Redmi 13.
+- Broader compatibility testing on physical Android devices across manufacturers, Android versions, screen sizes, and hardware classes. Initial hands-on testing on one physical Android device has been reported as successful.
 - Re-run the full unit-test suite after fixing the three failures.
 - Re-run lint and native APK assembly in a compatible build environment.
 - Verify PTY, Shizuku, Pocket Linux / PRoot, provider connections, MCP flows, and Android Build Engine behavior at runtime.

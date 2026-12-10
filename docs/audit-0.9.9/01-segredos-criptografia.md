@@ -268,7 +268,7 @@ Os problemas são de **borda e de consistência**, não do cofre em si. O mais g
 - **SDK Android:** HTTPS para `dl.google.com`, checagem de redirect para HTTPS, `Content-Length` conferido, ZIP apagado após extração (`AndroidSdk.kt:89-149`) — ressalvado SHA-1 (F11).
 - **Pacotes .deb (Termux):** HTTPS sem redirect, **SHA-256 verificado contra o índice** antes de instalar (`TermuxPackageInstaller.kt:73-80`; `DebArchiveInstaller.kt:32-41`).
 - **WebView de preview travada:** JS ligado (necessário ao preview) mas `allowFileAccess=false`, `allowContentAccess=false`, `allowFileAccessFromFileURLs=false`, `allowUniversalAccessFromFileURLs=false`, `mixedContentMode=NEVER_ALLOW`, Safe Browsing ligado, navegação bloqueada (`shouldOverrideUrlLoading → true`) e só `https://PREVIEW_HOST` é interceptado para servir assets staged — resto bloqueado (`HtmlLivePreview.kt:136-166`).
-- **Release:** sem `buildTypes` com `debuggable=true` e sem `signingConfig` no Gradle; `docs/RELEASE.md:35-38` deixa a assinatura a cargo de Gabriel, proibindo keystore improvisado ou commitado.
+- **Release:** sem `buildTypes` com `debuggable=true` e sem `signingConfig` no Gradle; `docs/RELEASE.md:35-38` deixa a assinatura a cargo de mantenedor do projeto, proibindo keystore improvisado ou commitado.
 
 ### Sessões e tokens
 - Não há token de sessão do app: a autenticação com provedores é por **API key estática** do usuário, sem expiração/revogação gerenciada pelo app (é o modelo dos provedores — OpenAI/Anthropic/Groq; a revogação acontece no painel do provedor). Não há refresh token, OAuth ou escopo a gerenciar — nada a auditar nesse eixo além da guarda da chave, coberta acima.

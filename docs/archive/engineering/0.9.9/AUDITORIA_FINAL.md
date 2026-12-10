@@ -7,7 +7,7 @@
 - Versão mantida exatamente em `0.9.9` (`versionCode=14`), sem bump.
 - Três problemas de segurança/consistência foram corrigidos em cinco arquivos existentes.
 - Um novo arquivo de teste foi adicionado; sete casos de teste novos no total.
-- Build, JUnit completo, lint e validação no Redmi 13 permanecem pendentes por bloqueio de ambiente.
+- Build, JUnit completo, lint e validação no dispositivo Android físico permanecem pendentes por bloqueio de ambiente.
 
 ### 2. ✅ CONCLUÍDO (100%)
 

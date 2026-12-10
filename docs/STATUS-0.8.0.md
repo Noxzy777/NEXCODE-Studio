@@ -40,7 +40,7 @@ Therefore the following remain **NOT RUN / NOT VERIFIED**:
 - Android Gradle unit-test task and full Compose/Kotlin Android compilation.
 - Android lint and `assembleDebug`.
 - APK hash, installation and runtime checks.
-- Redmi 13 validation of 320dp/short-height/landscape layouts, keyboard resizing, drawer/back behavior, terminal interaction and accessibility traversal.
+- physical Android device validation of 320dp/short-height/landscape layouts, keyboard resizing, drawer/back behavior, terminal interaction and accessibility traversal.
 
 No APK is included or claimed. Source-level layout improvements and focused JVM tests are not substitutes for a real Android build or physical-device test.
 

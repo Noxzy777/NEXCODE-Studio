@@ -4,7 +4,7 @@
 - **Árvore auditada:** `~/workspace/nexcode-studio-1.0.0/` (base 0.9.9 vc 14 + QA, versão já bumpada para **1.0.0 vc 15**, `app/build.gradle.kts:38-39`)
 - **Escopo:** somente leitura + especificação. **Nenhum arquivo de código-fonte foi modificado** nesta fase; este documento é o único artefato escrito.
 - **Método:** leitura direta do código-fonte (`app/src/main`, 88 arquivos Kotlin + `pty.cpp`), rastreamento de chamadas de ponta a ponta (UI → ViewModel → motor → I/O), confronto com `docs/audit-0.9.9/` (7 arquivos), `RELATORIO_QA.md` e `AUDITORIA_FINAL.md`, e varredura textual de `TODO/FIXME/XXX/HACK/NotImplementedError` (0 ocorrências em `app/src/main` e `app/src/test`, confirmando o QA).
-- **Limite desta auditoria:** análise **estática** apenas. Gradle, JUnit completo, lint, APK e aparelho (Redmi 13) não foram executados aqui — subagente depth 2 tem TCP Java bloqueado e não há SDK nesta sessão. "Real" abaixo significa *implementado de ponta a ponta no código-fonte e rastreado até a chamada*; "verificado em aparelho" continua pendente para quase tudo (gates da 1.0.0 em `docs/ROADMAP.md`).
+- **Limite desta auditoria:** análise **estática** apenas. Gradle, JUnit completo, lint, APK e aparelho (dispositivo Android físico) não foram executados aqui — subagente depth 2 tem TCP Java bloqueado e não há SDK nesta sessão. "Real" abaixo significa *implementado de ponta a ponta no código-fonte e rastreado até a chamada*; "verificado em aparelho" continua pendente para quase tudo (gates da 1.0.0 em `docs/ROADMAP.md`).
 - **Ressalva de base:** os relatórios em `docs/audit-0.9.9/` declaram base de análise **0.9.3.1**, não o snapshot 0.9.9 (o próprio QA, §7, alerta isso). Onde este documento afirma que um achado 0.9.9 está corrigido, a afirmação vem do código atual lido aqui, não do relatório antigo.
 
 ## Resumo executivo
@@ -29,7 +29,7 @@ Conclusões principais:
 
 ## 1. Inventário de pendências — estado real + viabilidade
 
-Critério: **real** = cadeia completa rastreada (entrada de UI → ViewModel → motor → efeito observável); **parcial** = cadeia existe mas é limitada por desenho, escopo ou resíduo conhecido; **stub** = símbolo presente sem execução; **falso** = o código contradiz uma afirmação feita sobre ele. "Viável na 1.0.0" = completável sem inventar funcionalidade falsa e sem quebrar proteções 0.9.9/QA; "não viável" = exige aparelho, decisão do Gabriel ou escopo fora da missão.
+Critério: **real** = cadeia completa rastreada (entrada de UI → ViewModel → motor → efeito observável); **parcial** = cadeia existe mas é limitada por desenho, escopo ou resíduo conhecido; **stub** = símbolo presente sem execução; **falso** = o código contradiz uma afirmação feita sobre ele. "Viável na 1.0.0" = completável sem inventar funcionalidade falsa e sem quebrar proteções 0.9.9/QA; "não viável" = exige aparelho, decisão do mantenedor ou escopo fora da missão.
 
 ### 1.1 Os três itens da 0.3.0 — veredito
 

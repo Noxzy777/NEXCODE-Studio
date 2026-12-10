@@ -17,7 +17,7 @@ Cumulative development snapshot based on 0.4.0. **Not a release candidate and no
 | Android SDK Platform | PARTIAL | Settings can fetch Google's platform 36 package, compare archive size and SHA-1 from the Google repository listing, and extract `android.jar`. This does not install a complete SDK or Build Tools. |
 | Android Build Engine | SOURCE PRESENT / BLOCKED | Workspace staging, Gradle Wrapper invocation, process output, cancellation, APK detection and SAF export remain. JDK, Android Build Tools, host-binary compatibility and a full runtime environment have not been verified. Do not assume Platform 36 `android.jar` alone is sufficient. |
 | APK Inspector | IMPLEMENTED IN SOURCE | Read-only package/version/SDK metadata, permissions, component names, DEX entries, APK SHA-256 and signer certificate fingerprints. It does not independently verify v2/v3 signing schemes. |
-| Redmi 13 layout and runtime | NOT VERIFIED ON DEVICE | Safe drawing bounds, responsive onboarding and navigation changes are in source. No physical device test was run. |
+| physical Android device layout and runtime | NOT VERIFIED ON DEVICE | Safe drawing bounds, responsive onboarding and navigation changes are in source. No physical device test was run. |
 | GitHub publication | NOT PERFORMED | No repo, push, PR, tag or release. Publication remains blocked until the user expressly authorizes the 1.0.0 launch. |
 
 ## Important technical boundaries
@@ -39,7 +39,7 @@ Cumulative development snapshot based on 0.4.0. **Not a release candidate and no
 - **TESTED:** `TerminalManager.kt` compilation against local terminal/JNI stubs; this is not proof of a working Android PTY.
 - **TESTED:** synthetic Debian ar/TAR extraction, file mode and safe absolute Termux symlink; per-package staging merge; Android Platform ZIP `android.jar` extraction and placement. These focused tests use local fixtures and a pass-through XZ test stub. This validates ar/TAR handling but **not** real XZ decompression.
 - **NOT RUN:** Android Gradle unit tests, Compose compilation, Android lint, `assembleDebug`, APK SHA-256, APK install/run or APK Inspector runtime.
-- **NOT VERIFIED ON DEVICE:** actual Termux package downloads/index compatibility, actual XZ archive extraction with XZ for Java, package execution, PRoot startup, PTY, local Preview assets in WebView, Android SDK install, Build Engine, Shizuku, APK Inspector or Redmi 13 screen/insets.
+- **NOT VERIFIED ON DEVICE:** actual Termux package downloads/index compatibility, actual XZ archive extraction with XZ for Java, package execution, PRoot startup, PTY, local Preview assets in WebView, Android SDK install, Build Engine, Shizuku, APK Inspector or physical Android device screen/insets.
 - **Static count:** 151 methods annotated with `@Test` exist under `app/src/test`; this is not a count of passing tests.
 
 ## Version metadata

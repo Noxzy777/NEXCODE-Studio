@@ -102,7 +102,7 @@ Mudanças recentes relevantes: os perfis de verificação (L1, L2, R) **saíram 
 **Limitações e por que o completo NÃO rodou aqui:**
 - **Docker é o caminho recomendado — e não há Docker nesta VM.** Sem ele, a instalação é `pip install mobsf` (Django + dezenas de dependências) + Java embutido para apktool/jadx.
 - **RAM:** a VM tinha ~0,6–1,0 GB livres; o MobSF (Django + análise de APK) é pesado para esse envelope.
-- **Dinâmica exige alvo com root:** AVD rooteado (imagem sem Play Store, API ≤ 30 para suporte pleno) ou Genymotion ou dispositivo físico rooteado — nada disso existe aqui; o único dispositivo real é o Redmi 13 do Gabriel, que não é rooteado e não deve ser usado como alvo de instrumentação.
+- **Dinâmica exige alvo com root:** AVD rooteado (imagem sem Play Store, API ≤ 30 para suporte pleno) ou Genymotion ou dispositivo físico rooteado — nada disso existe aqui; não há um dispositivo de teste com root disponível nesta auditoria; a análise dinâmica deve ser feita em um ambiente de teste dedicado.
 - **Falsos positivos:** a própria documentação da comunidade recomenda tratar achados como "leads" a confirmar manualmente.
 
 **Custo:** gratuito (open-source). **Serviço externo:** não — roda local (ou num host próprio).
@@ -128,7 +128,7 @@ Mudanças recentes relevantes: os perfis de verificação (L1, L2, R) **saíram 
 | **JADX** (`jadx`, `jadx-gui`) | Descompila DEX → Java legível (+ recursos/manifest). `jadx -d out app.apk`. | **1.5.6** (jul/2026), Java 11+ 64-bit |
 | **APKTool** | Decodifica APK → smali + recursos editáveis; **reconstrói** o APK (`apktool d` / `apktool b`). | **3.0.3** (jul/2026), Java 8+ |
 
-**Adequação ao NEXCODE.** Alta para a auditoria do **artefato**: com o APK release em mãos, JADX mostra o que realmente foi empacotado (strings, chaves, endpoints, lógica de `SecretRedactor`, `HttpAiProvider`); APKTool mostra o manifest final e permite o ciclo patch-rebuild-resign para testar hipóteses (ex.: provar que um componente exportado é explorável). São as ferramentas que o MASTG lista no seu índice de ferramentas. Uso legítimo aqui: é o próprio app do Gabriel.
+**Adequação ao NEXCODE.** Alta para a auditoria do **artefato**: com o APK release em mãos, JADX mostra o que realmente foi empacotado (strings, chaves, endpoints, lógica de `SecretRedactor`, `HttpAiProvider`); APKTool mostra o manifest final e permite o ciclo patch-rebuild-resign para testar hipóteses (ex.: provar que um componente exportado é explorável). São as ferramentas que o MASTG lista no seu índice de ferramentas. Uso legítimo aqui: é o próprio app do projeto.
 
 **Limitações:** ambas **exigem Java**; nenhuma das duas analisa `.so` nativo (o PTY do NEXCODE precisaria de Ghidra — fora do escopo); o Java do JADX é aproximado (não recompila); ofuscação (R8 — o projeto não indica usar) degradaria a leitura.
 

@@ -48,7 +48,7 @@ Consequently, these results are **NOT RUN** in this environment:
 - Android lint;
 - `assembleDebug`;
 - APK SHA-256, install or runtime validation;
-- Redmi 13 physical-device validation of package installation, OCI pull, PRoot login, SDK install, Build Engine or responsive Settings UI.
+- physical Android device physical-device validation of package installation, OCI pull, PRoot login, SDK install, Build Engine or responsive Settings UI.
 
 No APK is included in this source package.
 

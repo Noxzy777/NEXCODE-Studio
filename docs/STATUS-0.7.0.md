@@ -50,7 +50,7 @@ The full Android build remains **BLOCKED / NOT RUN** in this environment:
 
 - `ANDROID_HOME` and `ANDROID_SDK_ROOT` are not configured in this container.
 - The Gradle Wrapper distribution `gradle-9.6.0` could not be downloaded because DNS resolution for `services.gradle.org` failed with `UnknownHostException`.
-- Android Gradle unit tests, full Compose compilation, lint, `assembleDebug`, APK SHA-256/install and Redmi 13 physical-device validation were therefore not completed.
+- Android Gradle unit tests, full Compose compilation, lint, `assembleDebug`, APK SHA-256/install and physical Android device physical-device validation were therefore not completed.
 
 No APK is included or claimed. The 58 focused tests are not a substitute for the missing Android Gradle tasks.
 

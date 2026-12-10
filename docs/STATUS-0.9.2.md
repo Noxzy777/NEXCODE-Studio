@@ -36,7 +36,7 @@
 | Full unit tests | NOT RUN | Requires Gradle/JUnit execution. |
 | Lint | NOT RUN | Requires Android Gradle environment. |
 | Native CMake / APK assembly | NOT RUN | Prior Harness reports CMake binary fails in its Shizuku/Termux environment; this session cannot reproduce that environment. |
-| Redmi 13 installation/runtime | NOT RUN | No APK produced or installed. |
+| physical Android device installation/runtime | NOT RUN | No APK produced or installed. |
 
 ## 4. Security behavior after patch
 
@@ -54,7 +54,7 @@ This is a targeted policy correction, not a proof that all shell syntax or all c
 2. Re-run the two original ShellPolicy tests on Android/Termux and verify `/etc` canonicalization no longer bypasses the policy.
 3. Run lint and the full Kotlin/Compose compile.
 4. Resolve the CMake 3.22.1 / NDK build environment and produce a debug APK.
-5. Inspect APK metadata/native ABI contents and install on Redmi 13.
+5. Inspect APK metadata/native ABI contents and install on physical Android device.
 6. Validate terminal, Pocket Linux, Shizuku, SAF, keyboard/insets, and APK Inspector physically.
 
 **No APK is included or claimed. No external publication was performed.**

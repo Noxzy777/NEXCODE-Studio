@@ -44,7 +44,7 @@ No changes were made to the product design system, dependency versions, compileS
 - `:app:lintDebug`.
 - `:app:assembleDebug` or any APK output.
 - NDK 27.2.12479018 / CMake 3.22.1 integration.
-- Installation or runtime behavior on the Redmi 13.
+- Installation or runtime behavior on the physical Android device.
 
 The current container also has no configured `ANDROID_HOME` / `ANDROID_SDK_ROOT`, `sdkmanager` or `adb`. The Gradle wrapper could not fetch the pinned Gradle distribution because DNS resolution failed. Do not interpret standalone Kotlin compilation as proof that the Android application compiles.
 
@@ -53,7 +53,7 @@ The current container also has no configured `ANDROID_HOME` / `ANDROID_SDK_ROOT`
 1. Run a complete Android build on the pinned JDK/Gradle/SDK/NDK/CMake toolchain.
 2. Run all Gradle unit tests and lint; triage every failure and warning.
 3. Generate and inspect a debug APK, verify package/version/ABIs/native PTY library and SHA-256.
-4. Install on the Redmi 13 and record hands-on checks for SAF, editor layout/insets, terminal/PTy, Pocket Linux, Build Engine and APK Inspector.
+4. Install on the physical Android device and record hands-on checks for SAF, editor layout/insets, terminal/PTy, Pocket Linux, Build Engine and APK Inspector.
 5. Only after those gates, decide whether a 1.0.0 release candidate is justified.
 
 No APK is included or claimed. No external publication was performed.

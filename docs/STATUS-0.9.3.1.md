@@ -6,7 +6,7 @@ Version: `0.9.3.1` / `versionCode=13`
 
 ## Executive status
 
-**Correction snapshot prepared; not release-approved.** The 0.9.3.1 source incorporates targeted fixes from the independent audit and additional static review. The source package has not completed the full Android Gradle build, APK assembly, or physical Redmi 13 validation in this environment. Do not treat this snapshot as 1.0.0 or as a fully verified release.
+**Correction snapshot prepared; not release-approved.** The 0.9.3.1 source incorporates targeted fixes from the independent audit and additional static review. The source package has not completed the full Android Gradle build, APK assembly, or physical physical Android device validation in this environment. Do not treat this snapshot as 1.0.0 or as a fully verified release.
 
 ## Confirmed source corrections
 
@@ -70,7 +70,7 @@ Version: `0.9.3.1` / `versionCode=13`
 - `:app:compileDebugKotlin`, Compose compilation, lint, Android resource processing and `:app:assembleDebug` were not run for 0.9.3.1.
 - After restoring the missing local OpenJDK security/crypto policy files for this check, the Gradle wrapper started but could not download Gradle 9.6.0: `UnknownHostException: services.gradle.org`. No Gradle task completed in this session.
 - No APK was generated.
-- No install/runtime validation was performed on the Redmi 13.
+- No install/runtime validation was performed on the physical Android device.
 - The ARM64 CMake/NDK environment issue remains unresolved.
 - The new Android-dependent changes in `WorkspaceRepository`, `NexcodeViewModel`, `TerminalManager`, `NexcodeShizukuManager` and `KeystoreProviderKeyVault` still require full Gradle compilation and device testing.
 
@@ -82,5 +82,5 @@ Version: `0.9.3.1` / `versionCode=13`
 
 1. Run `./gradlew --version` and the complete project Gradle checks in an ARM64-compatible Android build environment.
 2. Resolve CMake/NDK for `arm64-v8a` and generate a debug APK.
-3. Install and exercise the app on the Redmi 13: normal terminal, Pocket Linux, workspace staging, SAF, Shizuku permission boundaries, AI provider streaming/cancellation, keyboard/insets, editor and APK Inspector.
+3. Install and exercise the app on the physical Android device: normal terminal, Pocket Linux, workspace staging, SAF, Shizuku permission boundaries, AI provider streaming/cancellation, keyboard/insets, editor and APK Inspector.
 4. Re-run the independent security regression suite against the final built source and review any new warnings before calling this release-ready.

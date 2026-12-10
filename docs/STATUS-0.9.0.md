@@ -40,7 +40,7 @@ This execution environment has no installed Gradle distribution, Android SDK `sd
 - `lintDebug`.
 - `assembleDebug`, APK metadata inspection, APK hash or installation.
 - GitHub Actions/remote CI execution.
-- Physical Redmi 13 validation, including SAF, keyboard/insets, responsive panels, terminal/PTy, Shizuku, Pocket Linux and Build Engine behavior.
+- Physical physical Android device validation, including SAF, keyboard/insets, responsive panels, terminal/PTy, Shizuku, Pocket Linux and Build Engine behavior.
 
 No APK is included or claimed. A successful checksum of the input source and passing focused JVM tests are not substitutes for an Android build or device test.
 
@@ -48,7 +48,7 @@ No APK is included or claimed. A successful checksum of the input source and pas
 
 1. Run the full Gradle unit-test, lint and debug-assembly tasks on the pinned toolchain (JDK 17, Gradle 9.6.0, Android SDK Platform 36, Build Tools 36.0.0, NDK 27.2.12479018 and CMake 3.22.1).
 2. Verify the generated APK itself: package/version, target/min SDK, ABI contents, native `libnexcode_pty.so`, output size and SHA-256.
-3. Install and exercise the APK on the Redmi 13; record results instead of inferring runtime behavior from source.
+3. Install and exercise the APK on the physical Android device; record results instead of inferring runtime behavior from source.
 4. Triage build/lint findings and complete privacy/security and third-party dependency license reviews.
 5. Keep the project license decision explicit; no license has been selected here.
 6. Prepare release notes and artifacts. Publishing remains gated on the maintainer's explicit authorization.

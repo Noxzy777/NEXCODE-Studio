@@ -14,7 +14,7 @@
 - **Promessa central da experiência:** abrir uma pasta real e estar codando, com terminal e IA ao lado, em segundos — sem telas de marketing, sem dashboards de mentira, sem esperar um "onboarding".
 - **Caráter emocional e visual:** técnico, preciso, silencioso. Verde de terminal sobre preto de sala escura; nada brilha por brilhar. O único elemento "vivo" é o Tux ao fundo, e ele é deliberadamente quase invisível — é identidade, não decoração.
 - **Hierarquia de informação:** 1º o código aberto; 2º o que o agente/terminal está fazendo agora; 3º a árvore do projeto; 4º tudo o mais (busca, mapa, APK, configurações) por trás de um botão de menu.
-- **Modelo de interação:** painéis persistentes e separados (formato PC, conforme o sketch do Gabriel), não abas que escondem o trabalho. No telefone estreito, os painéis viram camadas (drawer + modos) sem mudar de nome nem de ordem.
+- **Modelo de interação:** painéis persistentes e separados (formato PC, conforme o sketch de referência), não abas que escondem o trabalho. No telefone estreito, os painéis viram camadas (drawer + modos) sem mudar de nome nem de ordem.
 - **Três escolhas deliberadas que distinguem o produto de um template genérico:**
   1. **Cantos retos (0dp) e superfícies planas** — ferramenta de trabalho, não cartão de rede social. O único arredondamento permitido é o balão de chat (8dp), porque mensagem é conversa, não painel.
   2. **Um único acento verde, em dois registros** — verde-sálvia dessaturado (`#8FAF8A`) para texto/ícone de ação e verde-esmeralda do ícone (`#27CB8E`/`#3EF99E`) reservado para marca, Build e sucesso. Nada mais compete.
@@ -34,16 +34,16 @@
 | Item | Fato confirmado |
 |---|---|
 | **Produto** | IDE Android nativa (Kotlin + Jetpack Compose) que roda no próprio telefone: editor de código, terminal Linux (proot/Termux), build Gradle no dispositivo, agente de IA com diffs aprovados, inspetor de APK. |
-| **Usuário primário** | Gabriel, desenvolvedor solo, no Redmi 13 (tela estreita, ~360–400dp úteis). Assume-se familiaridade com VS Code/Android Studio. |
+| **Usuário primário** | Desenvolvedores que desejam trabalhar em projetos diretamente no Android. Familiaridade com VS Code/Android Studio é uma hipótese de design, não um requisito. |
 | **Trabalho principal** | Abrir um workspace real → editar código → rodar build → ver resultado, com a IA ao lado quando chamada. |
 | **Fluxos centrais** | 1) Abrir workspace e arquivo; 2) Editar com undo/redo, busca, diagnósticos; 3) Build Gradle com confirmação; 4) Chat/agente com plano e diffs; 5) Terminal/saída/problemas. |
-| **Contexto de uso** | Sessões longas e focadas, uso profissional frequente, ambiente escuro, hardware limitado (Redmi 13). |
+| **Contexto de uso** | Uso móvel em sessões focadas, ambiente escuro e recursos de hardware variáveis conforme o dispositivo. |
 | **Plataforma** | Android (telefone; sem tablet/desktop como alvo). Adaptação por largura: persistente ≥840dp, drawer abaixo. |
 | **Personalidade da marca** | Técnica, precisa, utilitária, verde-sobre-preto, Linux. Slogan existente: "Code. Build. Run." / "Develop Without Limits". |
 | **Restrições** | Sem GitHub até a decisão de lançamento; só APK debug; sem keystore de produção; sem fontes empacotadas (sans/mono do sistema); sem inventar capacidades, dados ou estatísticas. |
 | **Novidade da 1.0.0** | AI Control Center + MCP (integração Codex) + evolução de design. **Nenhuma UI de MCP, Control Center ou NEXCODEX existe hoje no código** (busca por `mcp|nexcodex|codex` em `app/src/main/java` e em `docs/` retorna zero ocorrências) — são telas **novas** a especificar, não restyles. |
 
-**Suposições declaradas (não bloqueantes, registradas para o Gabriel confirmar):**
+**Suposições declaradas (não bloqueantes, registradas para confirmação do mantenedor):**
 
 - S1. "NEXCODEX" (logo de diamante no sketch) é a identidade do agente/IA — distinta de "NEXCODE Studio" (o app) e de "Codex" (o painel central de código no sketch). Se NEXCODEX for outra coisa, só muda o rótulo, não a estrutura.
 - S2. O painel central do sketch, rotulado "CODEX", é o editor de código (o sketch mostra código Kotlin dentro dele). Não confundir com MCP/Codex externo.
@@ -71,10 +71,10 @@
 - **"v1.0.0" como selo decorativo e a coroa dourada** — sem função; descartar. A versão aparece uma vez, em texto pequeno, no rodapé do drawer/configurações (já existe).
 - **Glow/neon em tudo** — o skill §3.2 proíbe efeito competindo com o conteúdo; o brilho fica restrito ao ícone/marca.
 
-### 02 — `02-sketch-gabriel-paper.jpg` (sketch do Gabriel — AUTORITATIVO)
+### 02 — `02-workspace-layout-sketch.jpg` (sketch de referência — AUTORITATIVO)
 
 **USADO — tudo, é a fonte da navegação 1.0.0:**
-- **Três painéis separados, formato de PC, lado a lado: WORKSPACE | CODEX (código) | AGENT.** É a estrutura da tela principal em largura suficiente. Nomes e ordem são do Gabriel — não renomear.
+- **Três painéis separados, formato de PC, lado a lado: WORKSPACE | CODEX (código) | AGENT.** É a estrutura da tela principal em largura suficiente. Os nomes e a ordem definidos no sketch devem ser preservados.
 - **"BOTÃO PRO MENU" no topo-esquerdo** — o menu é um botão explícito, não hamburger escondido nem gesto.
 - **"BOTÃO PRA CONFIGURAÇÃO" (engrenagem) no rodapé do painel Workspace** — configurações têm botão próprio, fixo, sempre no mesmo lugar. Não enterrar configurações dentro de um menu genérico.
 - **"LUGAR DO CODE" no centro** — o código é o centro físico da tela; os outros painéis orbitam.
@@ -85,8 +85,8 @@
 
 **DESCARTADO — nada de estrutural.** Apenas ressalvas de interpretação:
 - O sketch é **paisagem** (formato PC). No telefone em retrato, os três painéis **não cabem lado a lado** — a adaptação é por largura (§7), não uma compressão dos três painéis numa coluna (isso seria o anti-pattern §3.8 "desktop espremido no telefone").
-- Os textos de código no sketch ("DOCTRO (HEM…)", "NEVER APPEAR MAIN SCREEN WHATEVER…") são rascunho do Gabriel, não conteúdo a reproduzir.
-- O desenho do logo NEXCODEX no sketch (diamante com órbita) é um esboço, não o asset final — o asset de marca é o "N" verde da 06; o diamante só vira asset se o Gabriel fornecer/aprovar um arquivo.
+- Os textos de código no sketch ("DOCTRO (HEM…)", "NEVER APPEAR MAIN SCREEN WHATEVER…") são rascunho presente no sketch, não conteúdo a reproduzir.
+- O desenho do logo NEXCODEX no sketch (diamante com órbita) é um esboço, não o asset final — o asset de marca é o "N" verde da 06; o diamante só vira asset se o mantenedor fornecer/aprovar um arquivo.
 
 ### 03 — `03-tux-green-neon.png` (Tux verde neon sobre preto)
 
@@ -186,7 +186,7 @@
 
 ### 4.4 O que a 1.0.0 acrescenta e ainda não tem UI
 
-- **AI Control Center, MCP (integração Codex) e NEXCODEX:** zero UI hoje. São as telas novas do §5/§7. Não improvisar rótulos: os nomes que o Gabriel usou no sketch ("AGENT", "NEXCODEX", "MODELOS", "BUILD APP") são os nomes da UI.
+- **AI Control Center, MCP (integração Codex) e NEXCODEX:** zero UI hoje. São as telas novas do §5/§7. Não improvisar rótulos: os nomes definidos no sketch de referência ("AGENT", "NEXCODEX", "MODELOS", "BUILD APP") são os nomes da UI.
 - **Evolução de design (este documento):** tokens esmeralda, Tux watermark, menus separados formato PC, revisão de telas abaixo.
 
 ---
@@ -315,7 +315,7 @@ Amostragem direta do ícone oficial 06 (medição do arquivo, não estimativa):
 
 ### 6.6 Imagem de marca (Tux)
 
-- **Asset:** Tux da 03 (ou o asset oficial do pinguim que o Gabriel indicar). Uso único: **marca d'água do fundo do editor e da tela de boas-vindas**.
+- **Asset:** Tux da 03 (ou o asset oficial do pinguim fornecido/aprovado pelo mantenedor). Uso único: **marca d'água do fundo do editor e da tela de boas-vindas**.
 - **Regras:** opacidade 4–8%; centrado atrás do código, sem repetir em mosaico; nunca atrás de texto de configurações, busca, APK ou dialogs; nunca animado; nunca com glow. Se em teste de dispositivo qualquer linha de código perder legibilidade, a opacidade desce — a legibilidade vence a marca.
 - **O ícone "N" (06)** não é watermark: é launcher, welcome e top bar (pequeno).
 
@@ -325,7 +325,7 @@ Amostragem direta do ícone oficial 06 (medição do arquivo, não estimativa):
 
 ### 7.1 Princípio
 
-O sketch do Gabriel é a especificação: **menus separados, formato de PC**. Não é um menu único que esconde tudo, nem uma bottom bar. São **três painéis + dois botões fixos**:
+O sketch de referência é a especificação: **menus separados, formato de PC**. Não é um menu único que esconde tudo, nem uma bottom bar. São **três painéis + dois botões fixos**:
 
 | Elemento | Posição | Comportamento |
 |---|---|---|
@@ -340,7 +340,7 @@ O sketch do Gabriel é a especificação: **menus separados, formato de PC**. N�
 | Largura | Workspace | Codex | Agent | Menu |
 |---|---|---|---|---|
 | **≥840dp (largo)** | Painel persistente 280dp | Centro, com abas + terminal | Painel persistente à direita | Botão ☰ abre menu de destinos secundários (overlay, não rouba espaço) |
-| **<840dp (estreito, Redmi 13)** | Drawer (como hoje) | Modos CÓDIGO / CHAT / PREVIEW (como hoje) | Modo CHAT | Botão ☰ abre o drawer (explorer + destinos, como hoje) |
+| **<840dp (estreito, dispositivo Android)** | Drawer (como hoje) | Modos CÓDIGO / CHAT / PREVIEW (como hoje) | Modo CHAT | Botão ☰ abre o drawer (explorer + destinos, como hoje) |
 | **<400dp (compacto)** | Drawer | Modos | Modo CHAT | Ações secundárias da top bar vão para o "···" (como hoje) |
 
 Regras: a **ordem** Workspace → Codex → Agent nunca muda; nenhum destino muda de nome entre largo e estreito; o estado (arquivo aberto, conversa, terminal) sobrevive à mudança de largura/rotação.
@@ -420,7 +420,7 @@ Regras: a **ordem** Workspace → Codex → Agent nunca muda; nenhum destino mud
 | `feature/apkinspector/ApkInspectorScreen.kt` | Só tokens; manter "Nenhum APK analisado." e detalhes reais. |
 | `feature/editor/HtmlLivePreview.kt` | Só tokens no chrome do preview (o conteúdo HTML é do usuário — não reestilizar). |
 | `ui/icons/NexcodeIcons.kt` | Novos glifos no mesmo sistema (traço 1.5dp, grade 24): AI Control Center, MCP/Codex, Modelos, NEXCODEX (diamante só se aprovado como asset). |
-| `ui/components/CodeGraphPanel.kt`, `feature/editor/CodeEditor.kt` | Tux watermark: implementar como fundo do editor/welcome (opacidade 4–8%, atrás do texto). Arquivo de asset do Tux a ser fornecido/aprovado pelo Gabriel — **não** gerar um Tux novo por IA. |
+| `ui/components/CodeGraphPanel.kt`, `feature/editor/CodeEditor.kt` | Tux watermark: implementar como fundo do editor/welcome (opacidade 4–8%, atrás do texto). Arquivo de asset do Tux a ser fornecido/aprovado pelo mantenedor — **não** gerar um Tux novo por IA. |
 
 ### Fase 7 — Verificação (antes de entregar o APK)
 
@@ -507,9 +507,9 @@ Regras: a **ordem** Workspace → Codex → Agent nunca muda; nenhum destino mud
 
 ---
 
-## 13. Itens em aberto para o Gabriel (não bloqueiam o início)
+## 13. Itens em aberto para o mantenedor (não bloqueiam o início)
 
-1. **Asset do Tux:** usar a imagem 03 recortada como marca d'água, ou o Gabriel fornece outro arquivo do pinguim? (Não gerar um Tux novo por IA.)
+1. **Asset do Tux:** usar a imagem 03 recortada como marca d'água, ou o mantenedor fornece outro arquivo do pinguim? (Não gerar um Tux novo por IA.)
 2. **Largura do painel Agent no largo:** confirmar se pode ser igual à do explorer (280dp) ou se prefere outra medida.
 3. **NEXCODEX:** confirmar que é o nome da identidade do agente (S1) e se o diamante do sketch vira asset ou se o agente usa só o "N" verde.
 4. **Ordem das seções de Configurações vs. AI Control Center:** a divisão proposta (§8 fase 5) está ok, ou prefere tudo num só lugar?

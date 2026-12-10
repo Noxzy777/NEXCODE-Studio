@@ -57,7 +57,8 @@ The built-in MCP server is local and opt-in. MCP stdio server launching is not a
 The first public release is available on GitHub:
 
 - **[Download the DEBUG APK](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/NEXCODE-1.0.0-DEBUG.apk)** — for testing; not a production-signed build.
-- [Source code ZIP](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/nexcode-1.0.0-source.zip)
+- [Source code (ZIP)](https://github.com/Noxzy777/NEXCODE-Studio/archive/refs/tags/v1.0.0.zip)
+- [Source code (tar.gz)](https://github.com/Noxzy777/NEXCODE-Studio/archive/refs/tags/v1.0.0.tar.gz)
 - [SHA-256 checksums](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/SHA256SUMS.txt)
 - [Release notes and all assets](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0)
 
@@ -67,7 +68,7 @@ The APK identifies itself as package `com.x4r.nexcode`, version `1.0.0` (version
 
 Version 1.0.0 is the first public milestone, not the end of development. The source includes the features described above, but some workflows still depend on the device, external services, installed Android build tools, and further physical-device testing.
 
-Known gaps include the current ARM64 build-toolchain issue, three failing unit tests in the reported 1.0.0 test run, pending Redmi 13 validation, and the lack of a production-signed APK. The [engineering verification report](docs/validation-1.0.0.md) records the exact results; the [roadmap](docs/ROADMAP.md) lists the next priorities.
+Known gaps include the current ARM64 build-toolchain issue, three failing unit tests in the reported 1.0.0 test run, limited cross-device validation, and the lack of a production-signed APK. Initial hands-on testing has been completed on a physical Android device; broader compatibility across manufacturers, Android versions, screen sizes, and hardware configurations has not yet been established. The [engineering verification report](docs/validation-1.0.0.md) records the exact results; the [roadmap](docs/ROADMAP.md) lists the next priorities.
 
 ## Build from source
 

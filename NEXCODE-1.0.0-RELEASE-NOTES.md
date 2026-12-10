@@ -19,15 +19,17 @@ The goal is to make Android a more useful place to inspect and edit code, unders
 ## Downloads
 
 - [NEXCODE-1.0.0-DEBUG.apk](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/NEXCODE-1.0.0-DEBUG.apk)
-- [Source code ZIP](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/nexcode-1.0.0-source.zip)
+- [Source code (ZIP)](https://github.com/Noxzy777/NEXCODE-Studio/archive/refs/tags/v1.0.0.zip)
+- [Source code (tar.gz)](https://github.com/Noxzy777/NEXCODE-Studio/archive/refs/tags/v1.0.0.tar.gz)
 - [SHA256SUMS.txt](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/SHA256SUMS.txt)
 - [GitHub Release page](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0)
+- [Design inspirations and visual credits](docs/DESIGN_INSPIRATIONS.md)
 
 ## Before installing
 
 The APK is a **DEBUG build** intended for testing. It is not a production-signed distribution. The package is `com.x4r.nexcode`, versionName `1.0.0`, versionCode `15`.
 
-Not every feature has been verified on a physical device. The Android build environment used for the latest validation attempt could not complete native APK assembly on ARM64, and three unit tests failed while three were skipped. The already-built DEBUG APK was found separately, validated, and attached to this release. See [the technical verification report](docs/validation-1.0.0.md) for the details.
+Not every feature has been verified on a physical device. The Android build environment used for the latest validation attempt could not complete native APK assembly on ARM64, and three unit tests failed while three were skipped. The already-built DEBUG APK was found separately, validated, and attached to this release. Initial hands-on testing has been completed on a physical Android device; broader device compatibility remains to be established. See [the technical verification report](docs/validation-1.0.0.md) for the details.
 
 ## Known limitations
 

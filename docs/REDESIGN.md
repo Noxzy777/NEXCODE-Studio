@@ -194,7 +194,7 @@ Regras: mínimo 10sp em UI; line-height de código 20sp (1,54×); largura de lin
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-**Tela estreita (<840dp, Redmi 13 — o dispositivo-alvo):**
+**Tela estreita (<840dp — layout móvel):**
 - TopBar idêntica, com seletor de projeto compacto.
 - Explorer vira drawer (gesto + botão), mas com **ícones vetoriais reais** e rótulos — nunca glifos Unicode.
 - Editor ocupa a tela; abas Código / Chat / Preview no topo do editor. Chat é uma aba: quando selecionada, o editor dá lugar ao painel de IA; quando há provedor conectado, um botão "AI" na TopBar abre o painel como bottom sheet.
@@ -256,7 +256,7 @@ Ordem por impacto × esforço. Cada item cita o tell que corrige.
 
 **Maior alavancagem primeiro: matar o split editor/chat 58/42 e o painel de IA morto — Chat vira aba, e o editor recupera a tela inteira.**
 
-## 6. Assets oficiais (Gabriel, 2026-12-07)
+## 6. Assets oficiais do projeto (2026-12-07)
 
 Os três arquivos chegaram com extensão `.png`, mas o conteúdo é JPEG
 (verificado com `file`). Os originais foram copiados sem alteração para

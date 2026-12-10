@@ -181,7 +181,7 @@ O Gradle (Java) **não consegue falar com o relay**, embora o relay esteja vivo 
 
 - No **mesmo instante**, `curl` e `python3 urllib` para a mesma URL retornam **200** — o bloqueio é específico a processos Java desta sessão de subagente.
 - A tentativa 3 confirma o outro lado: Java via proxy de egress também não resolve artefatos Maven (1m53s de timeouts — o comportamento que o comentário do `relay.gradle` já previa: *"the build never needs Java TLS through the sandbox proxy (which resets it)"*). Só o download do wrapper (`services.gradle.org`) funciona via proxy.
-- Conclusão: **o baseline exige uma sessão com `other_tcp` permitido** (o agente pai / sessão principal) ou que o Gabriel habilite `other_tcp` em *Muse settings → Permissions → Direct network protocols → Ask*. Nesta sessão, nenhuma variação de comando Gradle contorna o bloqueio — ele está abaixo do Gradle, no guard do sandbox.
+- Conclusão: **o baseline exige uma sessão com `other_tcp` permitido** (o agente pai / sessão principal) ou que o mantenedor do projeto habilite `other_tcp` em *Muse settings → Permissions → Direct network protocols → Ask*. Nesta sessão, nenhuma variação de comando Gradle contorna o bloqueio — ele está abaixo do Gradle, no guard do sandbox.
 
 ### 6.4 O que falta para o baseline
 

@@ -26,14 +26,14 @@ This is a working source snapshot based on the supplied 0.3.0 project. It is not
 - **TESTED:** nine manual assertions covering missing Gradle Wrapper/JDK guards, SDK repository metadata parsing, Command Palette registration/availability, AndroidManifest entry detection, DEX enumeration, v1 signature-file enumeration and rejection of a non-APK archive — passed.
 - **NOT RUN:** 146 JUnit test methods currently exist in the source tree; this count is static and does not mean they passed.
 - **NOT RUN:** Android Gradle unit-test suite, lint, Compose compilation, APK assembly and APK SHA-256. The Gradle 9.6.0 wrapper could not download its distribution because network resolution is unavailable in this environment; no Android SDK / `ANDROID_HOME` is installed.
-- **NOT VERIFIED ON DEVICE:** Redmi 13 layout, workspace picker flow, keyboard/insets, PTY, Shizuku, Build Engine and APK Inspector runtime.
+- **NOT VERIFIED ON DEVICE:** physical Android device layout, workspace picker flow, keyboard/insets, PTY, Shizuku, Build Engine and APK Inspector runtime.
 
 ## Known technical limits
 
 1. Build Engine can stage and invoke Gradle, but this snapshot does not install PRoot, a complete JDK, the complete Android SDK or Build Tools. Expect an actionable prerequisite error until those are provisioned; no successful device build is claimed.
 2. HTML preview runs inline JavaScript, but linked assets from other SAF documents are not resolved. External requests and navigation are intentionally blocked.
 3. APK signer certificate fingerprints are reported from Android PackageManager. The Inspector does not claim independent cryptographic validation of every APK signature scheme.
-4. The UI changes address concrete source-level layout and navigation problems, but only a Redmi 13 device run can establish actual device compatibility.
+4. The UI changes address concrete source-level layout and navigation problems, but only a physical Android device device run can establish actual device compatibility.
 
 ## Version metadata
 
