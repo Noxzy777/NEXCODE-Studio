@@ -34,7 +34,7 @@ de perda potencial de estado, corrigíveis sem mudar a arquitetura.
   fixa `compileSdk = 37`; `sdkmanager` responde `Package platforms/android-37 not
   found`; `repository2-1.xml` lista até android-36. Nenhum build, teste ou APK é
   possível com 37. Correção: `compileSdk = 36` (targetSdk 36 e build-tools 36.0.0
-  já estavam corretos). Não é rebaixamento por causa do celular do Gabriel (SDK 35
+  já estavam corretos). Não é rebaixamento por causa do celular do mantenedor do projeto (SDK 35
   lá); é o teto publicado pelo Google em 2026-12-07.
 
 ### HIGH
@@ -51,7 +51,7 @@ de perda potencial de estado, corrigíveis sem mudar a arquitetura.
   Correção: sincronizar a rolagem (gutter + campo com o mesmo `ScrollState`) ou
   remover o gutter até haver sincronização real. Estado: NÃO CORRIGIDO na
   integração da Fase A — o gutter continua estático (teto de 5.000 linhas) e a
-  limitação está documentada no `CodeEditor.kt`; validar/sincronizar no Redmi 13.
+  limitação está documentada no `CodeEditor.kt`; validar/sincronizar no dispositivo Android físico.
 - **AUD-H03 — Busca relê e reconverte o arquivo inteiro por arquivo.**
   `WorkspaceRepository.searchWorkspace`: `readTextFile()` materializa o conteúdo
   e `content.toByteArray(UTF_8)` é refeito para contar bytes, além de
@@ -124,7 +124,7 @@ de perda potencial de estado, corrigíveis sem mudar a arquitetura.
   Hoje irrelevante: o app não tem permissão `INTERNET` nem faz rede. Obrigatório
   antes da Fase B (quando houver rede, `cleartextTraffic` proibido por padrão).
 - **AUD-L05 — Sem configuração de R8/ProGuard nem assinatura release.**
-  Debug-only por enquanto; release fica para a decisão de assinatura do Gabriel.
+  Debug-only por enquanto; release fica para a decisão de assinatura do mantenedor do projeto.
 
 ### INFORMATIONAL
 
@@ -136,7 +136,7 @@ de perda potencial de estado, corrigíveis sem mudar a arquitetura.
 - **AUD-I03 — Design Freeze respeitado no MVP:** paleta `#0F1115` / `#8FAF8A`,
   divisórias 1px, painéis planos. O ícone launcher é um "N" geométrico próprio.
 - **AUD-I04 — Imagens de referência do Agent.MD §2 não vieram no ZIP.**
-  As 6 imagens foram enviadas depois pelo Gabriel (AndroidHarness: Shizuku,
+  As 6 imagens foram enviadas depois pelo mantenedor do projeto (AndroidHarness: Shizuku,
   Linux instalado, build tools Java 21/D8/aapt2/apksigner/Gradle/SDK 35, ADB UID
   2000; última imagem = UI ilustrativa feita pelo GPT, não código). A V2 After
   continua sem arquivo no envio — o Design Freeze do texto (§4) é a autoridade.
@@ -209,7 +209,7 @@ platform android-36, build-tools 36.0.0). Sem teste em dispositivo
 
 ### Adendo 2026-12-07 — retomada autorizada (build verde)
 
-Após autorização expressa do Gabriel para compilar e testar, os três
+Após autorização expressa do mantenedor do projeto para compilar e testar, os três
 comandos rodaram verdes, um por vez, com `--no-daemon`:
 
 - `testDebugUnitTest`: BUILD SUCCESSFUL (1m 29s) — 49/49 testes, 0 falhas.

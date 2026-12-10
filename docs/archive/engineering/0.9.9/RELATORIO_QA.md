@@ -119,7 +119,7 @@ Diff essencial:
 | Android Lint | ⛔ NÃO EXECUTADO | Requer Gradle + SDK |
 | `assembleDebug` / `assembleRelease` | ⛔ NÃO EXECUTADO | Requer Gradle + SDK + NDK; nenhum APK foi gerado aqui |
 | Semgrep / Gitleaks / OSV-Scanner / mobsfscan | ⛔ NÃO EXECUTADOS | Binários não instalados nesta sessão |
-| Teste no Redmi 13 | ⛔ PENDENTE | Requer o aparelho real |
+| Teste no dispositivo Android físico | ⛔ PENDENTE | Requer o aparelho real |
 
 **Importante sobre os 403 testes reportados antes:** a árvore original contém 403 declarações `@Test`. Esta iteração acrescentou 7 declarações de teste (4 em Shizuku e 3 no status AAD), totalizando **410** detectadas por busca textual. Nenhuma dessas 410 foi executada pela tarefa Gradle nesta sessão. O valor “403/403 passaram” continua sendo evidência histórica reportada pelo coordenador/Muse, não uma execução reproduzida aqui.
 
@@ -127,7 +127,7 @@ Diff essencial:
 
 1. Rodar `testDebugUnitTest`, `lintDebug`, `assembleDebug` e `assembleRelease` com o wrapper Gradle 9.6.0, JDK compatível, Android SDK 36, Build Tools 36.0.0, NDK `27.2.12479018` e CMake `3.22.1`.
 2. Rodar os 410 testes; corrigir qualquer regressão de compilação/teste antes de instalar APK.
-3. No Redmi 13, validar Shizuku com UID real (ADB shell e Sui/root, se configurado), bind de serviço, permissões, execução/cancelamento e cwd canônico; o teste JVM não substitui o wire protocol Binder real.
+3. No dispositivo Android físico, validar Shizuku com UID real (ADB shell e Sui/root, se configurado), bind de serviço, permissões, execução/cancelamento e cwd canônico; o teste JVM não substitui o wire protocol Binder real.
 4. Validar AAD migration em aparelho com dados legados, incluindo chave válida, ciphertext corrompido, falha de persistência e reinício durante sweep; confirmar que `aad_migrated` só é true quando todas as entradas atuais autenticam.
 5. Validar StrongBox presente/ausente; PRoot e limites de isolamento; `pidOf`, `waitpid`, reflexão/prctl; GPG Termux ao vivo; cancelamento e timeout do Build Engine; deadline do provedor; pins SPKI em conexão real.
 6. O `ShellPolicy` continua sendo preflight estático, não sandbox de shell. PRoot também não é sandbox. O Build Engine executa scripts e código do projeto com o UID do app; timeout e kill-group controlam runaway, não isolam código hostil.

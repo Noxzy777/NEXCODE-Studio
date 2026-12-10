@@ -23,7 +23,7 @@
 ### 3. 🟡 PARCIALMENTE ADICIONADO
 
 - **Build e validação Android** — arquivos: `gradlew`, `app/build.gradle.kts`, `gradle/libs.versions.toml`. A configuração foi inspecionada e o wrapper requer Gradle 9.6.0; falta baixar a distribuição e instalar SDK/NDK para executar build, lint e testes. Motivo: `UnknownHostException: services.gradle.org` e ausência de Android SDK/NDK. Recomendação: rodar `testDebugUnitTest`, `lintDebug`, `assembleDebug` e `assembleRelease` em ambiente compatível.
-- **Regressões Shizuku** — arquivo: `app/src/test/java/com/x4r/nexcode/feature/shizuku/ShizukuServiceTest.kt`. Casos adicionados e inspecionados; falta executar JUnit e testar Binder/Shizuku real. Motivo: Gradle e aparelho não disponíveis. Recomendação: executar os casos em Gradle e no Redmi 13.
+- **Regressões Shizuku** — arquivo: `app/src/test/java/com/x4r/nexcode/feature/shizuku/ShizukuServiceTest.kt`. Casos adicionados e inspecionados; falta executar JUnit e testar Binder/Shizuku real. Motivo: Gradle e aparelho não disponíveis. Recomendação: executar os casos em Gradle e no dispositivo Android físico.
 - **Migração AAD** — arquivos: `KeystoreProviderKeyVault.kt` e `AadMigrationStatusTest.kt`. A verificação criptográfica por entrada está implementada e a agregação foi testada isoladamente; falta validar o Android Keystore, SharedPreferences e dados legados reais no dispositivo. Recomendação: testar chave AAD atual, entrada legada, falha de gravação, ciphertext corrompido e interrupção/reinício.
 - **Ferramentas de análise** — Semgrep, Gitleaks, OSV-Scanner e mobsfscan não foram executados. A varredura heurística local encontrou somente canários sintéticos e fixtures de redaction; isso não substitui as ferramentas oficiais. Recomendação: executar as ferramentas em ambiente equipado e guardar os relatórios.
 - **Dispositivo** — Shizuku/UID, PRoot, PID/reflection, StrongBox, GPG Termux, timeout/cancelamento de build, provider deadline e SPKI pins seguem pendentes. Recomendação: seguir os gates de 1.0.0 em `docs/ROADMAP.md`.
@@ -65,7 +65,7 @@
 
 1. Em host com internet, JDK compatível e Android SDK/NDK pinados, executar `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease`; revisar e corrigir eventuais falhas sem alterar a versão.
 2. Executar os 410 testes JUnit e confirmar que os novos testes passam na configuração real do Gradle.
-3. Instalar o APK debug no Redmi 13 e validar Shizuku com cwd omitido, relativo, fora do workspace, permitido e scratch; confirmar que o probe de identidade continua funcionando.
+3. Instalar o APK debug no dispositivo Android físico e validar Shizuku com cwd omitido, relativo, fora do workspace, permitido e scratch; confirmar que o probe de identidade continua funcionando.
 4. Testar migração AAD com dados legados reais e interrupção entre o início e o fim do sweep; só considerar a futura remoção do fallback sem AAD depois de comprovação em dados reais.
 5. Completar os testes de StrongBox, PRoot, PID/reflection, GPG Termux, cancelamento/timeout do build, provider deadline e pins SPKI.
 6. Revisar os gates planejados para 1.0.0 no `docs/ROADMAP.md`. **Não aplicar bump de versão nesta iteração.**

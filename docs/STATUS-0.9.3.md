@@ -50,7 +50,7 @@
 | Full unit tests | PASS | 225 tests executed, 0 failures (1m 52s). |
 | Lint | PASS | `:app:lintDebug` BUILD SUCCESSFUL, 0 errors (12m 8s). |
 | Native CMake / APK assembly | NOT RUN (environment) | CMake 3.22.1 SDK binary is x86-64 ELF; device is arm64-v8a. `cmake[1]: syntax error: unexpected ')'`. Not a source-code defect. |
-| Redmi 13 installation/runtime | NOT RUN | No APK produced (CMake blocks assembly). Not declared compatible without physical test. |
+| dispositivo Android físico installation/runtime | NOT RUN | No APK produced (CMake blocks assembly). Not declared compatible without physical test. |
 
 ## 5. Security behavior after patch
 
@@ -65,14 +65,14 @@
 
 ## 6. Known limitations
 
-1. **No debug APK could be produced.** The CMake 3.22.1 binary from the Android SDK is an x86-64 ELF executable; this arm64-v8a device cannot execute it. This blocks `:app:assembleDebug`, Redmi 13 installation, and physical runtime validation. The native PTY library source (`pty.cpp`, `CMakeLists.txt`) is correct and unchanged.
-2. **Redmi 13 compatibility is not physically verified.** Based on source review only: minSdk 26 is compatible with Android 13/14; `targetSdk=36` may cause permission/inset behavior differences; `windowSoftInputMode="adjustResize"` and `StudioLayoutPolicy` breakpoints (840dp explorer, 400dp compact top bar) are designed for narrow screens (~393dp).
+1. **No debug APK could be produced.** The CMake 3.22.1 binary from the Android SDK is an x86-64 ELF executable; this arm64-v8a device cannot execute it. This blocks `:app:assembleDebug`, dispositivo Android físico installation, and physical runtime validation. The native PTY library source (`pty.cpp`, `CMakeLists.txt`) is correct and unchanged.
+2. **dispositivo Android físico compatibility is not physically verified.** Based on source review only: minSdk 26 is compatible with Android 13/14; `targetSdk=36` may cause permission/inset behavior differences; `windowSoftInputMode="adjustResize"` and `StudioLayoutPolicy` breakpoints (840dp explorer, 400dp compact top bar) are designed for narrow screens (~393dp).
 3. **ShellPolicy is a gatekeeper, not an OS sandbox.** It validates paths and commands before execution but does not replace Android's application sandbox, SELinux, or seccomp. A denylist alone is not a sandbox — the policy is fail-closed but depends on correct canonicalization and path resolution.
 
 ## 7. Remaining release gates for 1.0.0
 
 1. Resolve the CMake/NDK build environment (arm64 CMake binary) and produce a debug APK.
-2. Install the APK on Redmi 13 and validate terminal/PTY, Pocket Linux/PRoot, Shizuku, SAF workspace, keyboard/insets, and APK Inspector.
+2. Install the APK on dispositivo Android físico and validate terminal/PTY, Pocket Linux/PRoot, Shizuku, SAF workspace, keyboard/insets, and APK Inspector.
 3. Run the full test suite on the device (instrumented tests, not just JVM unit tests).
 4. Review any additional findings from a fresh independent audit of the 0.9.3 source.
 

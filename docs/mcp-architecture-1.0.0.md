@@ -697,7 +697,7 @@ nunca corre como root (o Shizuku não eleva o processo do app — ver `NexcodeUs
   - logs e mensagens de erro não contêm o token nem chaves (teste com token “canário”);
   - corpo de requisição > 1 MB e resposta > 200 KB são recusados/truncados;
   - servidor não escuta fora de loopback (teste: `ServerSocket` ligado a `127.0.0.1` apenas).
-- **Testes de integração (dispositivo, lista para o Gabriel):** Inspector via `adb reverse`;
+- **Testes de integração (dispositivo, lista para o mantenedor do projeto):** Inspector via `adb reverse`;
   Codex CLI real (`codex mcp add` + `codex mcp list` + uma chamada de ferramenta READ);
   servidor MCP público de testes via Streamable HTTP (só em dispositivo, nunca no CI).
 - **Não-testes (a declarar):** OAuth 2.1 real, stdio com servidores de terceiros, e
