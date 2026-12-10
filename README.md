@@ -1,8 +1,8 @@
 # NEXCODE Studio
 
-![NEXCODE Studio promotional artwork](docs/assets/nexcode-promo.jpg)
+![NEXCODE Studio](assets/branding/repository-banner.svg)
 
-*Promotional artwork, not an in-app screenshot. Real device screenshots will be added after hands-on validation.*
+*Real in-app screenshots will be added after physical-device validation.*
 
 NEXCODE Studio is a native Android workspace for working with software projects from a phone. It brings project files, code editing, terminal access, AI provider connections, MCP tools, and Android-focused development utilities into one app.
 
