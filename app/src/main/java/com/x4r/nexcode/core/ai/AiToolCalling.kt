@@ -44,7 +44,7 @@ data class AiToolMessage(
     val name: String? = null
 ) {
     init {
-        require(role in setOf("user", "assistant", "tool")) { "Papel de mensagem de ferramenta inválido." }
+        require(role in setOf("user", "assistant", "tool", "system")) { "Papel de mensagem de ferramenta inválido." }
         if (role == "tool") require(!toolCallId.isNullOrBlank()) {
             "Uma resposta de ferramenta precisa identificar a chamada correspondente."
         }

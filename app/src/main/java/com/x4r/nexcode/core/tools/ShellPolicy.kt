@@ -444,7 +444,7 @@ object ShellPolicy {
             }
 
             if (i == cmdIndex) {
-                val check = checkSinglePath(token, workspaceRoot, cwd, isSymlinkCmd, isRedirection = false, skill = skill, denied = denied)
+                val check = checkSinglePath(token, workspaceRoot, cwd, isSymlinkCmd, isRedirection = false, skill = skill, denied = denied, isCommand = true)
                 if (check != null) return check
                 continue
             }
@@ -515,6 +515,7 @@ object ShellPolicy {
         skill: SkillFolders = SkillFolders.NONE,
         allowSystemPaths: Boolean = true,
         denied: DeniedRoots = DeniedRoots.EMPTY,
+        isCommand: Boolean = false,
     ): String? {
         val clean = token.trim('\'', '"', '`', '{', '}', '(', ')')
         if (clean.isEmpty()) return null
@@ -525,7 +526,7 @@ object ShellPolicy {
             return "Blocked: wildcard write targets cannot be canonicalized safely: $clean"
         }
         if (clean.startsWith("/")) {
-            return checkAbsolutePath(clean, workspaceRoot, isSymlink, isRedirection, skill, allowSystemPaths, denied)
+            return checkAbsolutePath(clean, workspaceRoot, isSymlink, isRedirection, skill, allowSystemPaths, denied, isCommand)
         }
         // Directory changes and writes must always resolve against the active
         // workspace. Checking only explicit ../ tokens is insufficient when
@@ -549,6 +550,7 @@ object ShellPolicy {
         skill: SkillFolders = SkillFolders.NONE,
         allowSystemPaths: Boolean = true,
         denied: DeniedRoots = DeniedRoots.EMPTY,
+        isCommand: Boolean = false,
     ): String? {
         val canon = runCatching { File(path).canonicalPath }.getOrNull()
             ?: return "Blocked: could not canonicalize path safely: $path"
@@ -573,14 +575,20 @@ object ShellPolicy {
         // Installed skills: reading and running are fine, writing is not. A symlink out of the folder
         // canonicalizes to its target, so it cannot be used to reach anything else.
         if (!isSymlink && !isRedirection && skill.contains(canon)) return null
-        // System/toolchain paths may be read, but they are never valid shell
-        // working directories or redirection targets. Only the explicitly
-        // designated staging roots may receive writes outside the workspace.
+        // System/toolchain paths may be read ONLY when no workspace root is
+        // active. When a workspace is active, absolute paths outside the
+        // workspace are always blocked (even if they resolve to a system
+        // path like /system/etc/passwd on Android). The system-path
+        // allowance exists for toolchain commands without a workspace context.
         if (isRedirection) {
             if (isAllowedWritePath(canon)) return null
             return "Blocked: redirection target is outside the workspace sandbox: $path"
         }
-        if (allowSystemPaths && isAllowedSystemPath(canon)) {
+        // System/toolchain paths may be read ONLY when there is no workspace
+        // root active, OR when this is the command itself (not a file argument).
+        // Commands like /bin/echo are system binaries; file arguments like
+        // /etc/passwd referenced inside a script must stay inside the workspace.
+        if (allowSystemPaths && isAllowedSystemPath(canon) && (workspaceRoot == null || isCommand)) {
             return null // Allowed system/toolchain read path
         }
         return "Blocked: accessing path outside workspace is not allowed: $path"
