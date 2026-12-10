@@ -1,20 +1,40 @@
 # Contributing
 
-Thanks for considering a contribution to NEXCODE Studio.
+Thanks for taking an interest in NEXCODE Studio.
 
-## Before opening a pull request
+The project is at its first public release. Bug reports, clear reproduction steps, and focused suggestions are useful. For substantial code changes, open an issue first so the proposed direction can be discussed before work begins.
 
-1. Describe the user problem and the behavior being changed.
-2. Keep UI consistent with the NEXCODE V2 design direction: off-black surfaces, restrained green accent, flat panels and subtle dividers.
-3. Keep storage access behind `WorkspaceRepository`; do not introduce broad storage permissions for convenience.
-4. Do not mark a feature implemented while it is only a UI placeholder or interface contract.
-5. Add or update tests for pure logic and document any manual Android/device tests performed.
-6. Never commit API keys, signing keys, passwords, private project files, build outputs or local SDK paths.
+## Reporting a bug
+
+Include:
+- Device model and Android version.
+- NEXCODE version and build type.
+- Steps to reproduce the problem.
+- Expected behavior and what happened instead.
+- Relevant logs, with API keys, tokens, personal data, and private project paths removed.
+
+## Proposing a change
+
+- Explain the user problem the change solves.
+- Keep the interface aligned with the NEXCODE V2 design direction: off-black surfaces, restrained green accent, flat panels, and clear hierarchy.
+- Keep document-provider access inside `WorkspaceRepository`.
+- Do not add broad storage permissions as a shortcut.
+- Do not describe a placeholder or interface contract as a working feature.
+- Add or update tests for logic changes and record any device testing performed.
+- Never commit credentials, signing keys, private project files, local SDK paths, or build outputs.
 
 ## Verification
 
-Run `./gradlew testDebugUnitTest` and `./gradlew assembleDebug` after generating the Gradle wrapper. Include the result and Android versions/devices used in the pull request description.
+Run the relevant tasks and report their actual results:
 
-## Current project state
+```bash
+./gradlew :app:testDebugUnitTest
+./gradlew :app:lintDebug
+./gradlew :app:assembleDebug
+```
 
-This is an early MVP. Large features such as terminal execution, Pocket Linux, AI providers and Android builds should be discussed before adding new dependencies or long-running background processes.
+See [the build guide](docs/BUILD_GUIDE.md) and [testing guide](docs/TESTING.md). If a task cannot run in your environment, include the exact blocker rather than reporting it as passed.
+
+## License and contributions
+
+NEXCODE Studio is currently distributed under an **All Rights Reserved** license and is not an open-source-licensed project. Public visibility of the source does not grant permission to reuse or redistribute it. Discuss proposed code contributions with the maintainer before submitting them.
