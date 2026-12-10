@@ -177,6 +177,8 @@ class AgentEngine(
                     val rawResult = when {
                         index >= maxToolCallsPerTurn ->
                             "Bloqueado: o limite de $maxToolCallsPerTurn chamadas por turno foi atingido."
+                        call.argumentsJson.length > MAX_TOOL_ARGUMENT_CHARS ->
+                            "Bloqueado: os argumentos desta chamada excedem o limite de revisão de $MAX_TOOL_ARGUMENT_CHARS caracteres."
                         totalToolResultChars >= MAX_TOTAL_TOOL_RESULT_CHARS ->
                             "Bloqueado: o limite total de saída das ferramentas foi atingido; nenhuma nova ferramenta foi executada."
                         else -> executeApprovedCall(call)
@@ -278,6 +280,7 @@ class AgentEngine(
     fun stop() = cancel()
 
     private companion object {
+        const val MAX_TOOL_ARGUMENT_CHARS = 64_000
         const val MAX_TOOL_RESULT_CHARS = 10_000
         const val MAX_TOTAL_TOOL_RESULT_CHARS = 64_000
         const val TRUNCATION_NOTICE = "\n[resultado truncado pelo limite de contexto do agente]"
