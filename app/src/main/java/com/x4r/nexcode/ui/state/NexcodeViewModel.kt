@@ -9,6 +9,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.x4r.nexcode.core.agent.AgentPlan
+import com.x4r.nexcode.core.agent.AgentApprovalRequest
+import com.x4r.nexcode.core.agent.AgentEngine
+import com.x4r.nexcode.core.agent.AgentEngineState
+import com.x4r.nexcode.core.agent.WorkspaceToolRouting
+import com.x4r.nexcode.core.agent.workspaceToolRegistry
 import com.x4r.nexcode.core.agent.AgentPlanner
 import com.x4r.nexcode.core.agent.AgentResponseParser
 import com.x4r.nexcode.core.agent.AgentWorkspaceContextBuilder
@@ -68,6 +73,7 @@ import com.x4r.nexcode.feature.shizuku.ShizukuState
 import com.x4r.nexcode.feature.terminal.TerminalManager
 import com.x4r.nexcode.feature.terminal.TerminalSessionUi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -157,6 +163,7 @@ data class NexcodeUiState(
     val activeSessionId: String? = null,
     val isStreaming: Boolean = false,
     val isAgentRunning: Boolean = false,
+    val pendingAgentApproval: AgentApprovalRequest? = null,
     val isAgentApplying: Boolean = false,
     val agentPlan: AgentPlan? = null,
     val proposedDiffs: List<ProposedDiff> = emptyList(),
@@ -342,6 +349,8 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
     private val repoMapCache = RepoMapCache { graphFiles.toMap() }
     private var chatJob: Job? = null
     private var agentJob: Job? = null
+    private var activeAgentEngine: AgentEngine? = null
+    private var pendingAgentApprovalDecision: CompletableDeferred<Boolean>? = null
     /** Invalidates stale coroutine completions when a newer agent run replaces them. */
     private var agentRunGeneration: Long = 0L
     private var terminalCollectJob: Job? = null
@@ -1711,6 +1720,10 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
         val trimmed = goal.trim()
         if (trimmed.isEmpty() || _uiState.value.isAgentApplying) return
         val provider = activeProvider
+        if (provider != null && HttpAiProvider(provider).supportsToolCalling) {
+            startToolAgentRun(trimmed, provider)
+            return
+        }
         val providerSafeGoal = SecretRedactor.redact(trimmed)
         val generation = ++agentRunGeneration
         agentJob?.cancel()
@@ -1895,6 +1908,196 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
         }
     }
 
+
+    /**
+     * Native tool-calling path for providers that expose the OpenAI
+     * Chat Completions tools protocol. Other providers keep the reviewed
+     * unified-diff path in startAgentRun().
+     */
+    private fun startToolAgentRun(goal: String, provider: ProviderConfig) {
+        if (_uiState.value.isAgentApplying) return
+        val selectedWorkspace = _uiState.value.workspace
+        if (selectedWorkspace == null) {
+            update { copy(noticeMessage = "Abra um workspace antes de iniciar o agente.") }
+            return
+        }
+
+        val redactedGoal = redactUserPrompt(goal)
+        val generation = ++agentRunGeneration
+        activeAgentEngine?.cancel()
+        activeAgentEngine = null
+        pendingAgentApprovalDecision?.complete(false)
+        pendingAgentApprovalDecision = null
+        agentJob?.cancel()
+
+        update {
+            copy(
+                chatMessages = chatMessages + ChatMessage(MessageRole.USER, redactedGoal.text),
+                agentPlan = null,
+                proposedDiffs = emptyList(),
+                pendingAgentApproval = null,
+                isAgentRunning = true,
+                errorMessage = null,
+                errorDetail = null,
+                noticeMessage = "Agente conectado ao workspace. Preparando contexto."
+            )
+        }
+        if (redactedGoal.wasRedacted) {
+            update { copy(noticeMessage = "Parte do objetivo parecia um segredo e foi redigida antes de enviar ao provedor.") }
+        }
+        persistActiveSession()
+
+        agentJob = viewModelScope.launch {
+            var engine: AgentEngine? = null
+            try {
+                val apiKey = keyVault.get(provider.keyRef ?: "")
+                val toolProvider = HttpAiProvider(provider, apiKey)
+                check(toolProvider.supportsToolCalling) {
+                    "Este provedor não oferece chamadas nativas de ferramentas. O fluxo de diff revisável permanece disponível."
+                }
+
+                val snapshot = collectAgentWorkspaceSnapshot()
+                currentCoroutineContext().ensureActive()
+                val currentWorkspace = _uiState.value.workspace
+                    ?: throw IllegalStateException("O workspace foi fechado durante a inicialização do agente.")
+                if (currentWorkspace.treeUri.toString() != snapshot.workspaceTreeUri ||
+                    currentWorkspace.rootDocumentId != snapshot.workspaceRootDocumentId ||
+                    currentWorkspace.treeUri != selectedWorkspace.treeUri ||
+                    currentWorkspace.rootDocumentId != selectedWorkspace.rootDocumentId
+                ) {
+                    throw IllegalStateException("O workspace mudou durante a inicialização. Inicie o agente novamente.")
+                }
+
+                val workspaceContext = AgentWorkspaceContextBuilder.build(
+                    snapshot.files,
+                    activePath = _uiState.value.openFile?.relativePath ?: _uiState.value.openFile?.name,
+                    maxChars = _uiState.value.aiSettings.agentContextMaxChars
+                )
+                val initialContext = buildString {
+                    append("Workspace selecionado: ")
+                    append(SecretRedactor.redact(currentWorkspace.displayName))
+                    append(". Todos os caminhos das ferramentas são relativos à raiz SAF selecionada.\n")
+                    append("Contexto inicial limitado: ")
+                    append(workspaceContext.includedFiles)
+                    append(" arquivo(s) incluído(s), ")
+                    append(snapshot.omittedFiles + workspaceContext.omittedFiles)
+                    append(" omitido(s).\n")
+                    if (workspaceContext.text.isNotBlank()) append(workspaceContext.text)
+                    else append("O snapshot inicial não contém arquivos de texto elegíveis. Use list_files e read_file para investigar.")
+                }
+
+                val routing = WorkspaceToolRouting(repository)
+                routing.initialize()
+                currentCoroutineContext().ensureActive()
+                val engineInstance = AgentEngine(
+                    provider = toolProvider,
+                    registry = workspaceToolRegistry(routing)
+                )
+                engine = engineInstance
+                activeAgentEngine = engineInstance
+
+                engineInstance.setOnApprovalRequest { request ->
+                    val decision = CompletableDeferred<Boolean>()
+                    pendingAgentApprovalDecision?.complete(false)
+                    pendingAgentApprovalDecision = decision
+                    update {
+                        copy(
+                            pendingAgentApproval = request,
+                            noticeMessage = "O agente está aguardando sua aprovação para ${request.toolName}."
+                        )
+                    }
+                    try {
+                        decision.await()
+                    } finally {
+                        if (pendingAgentApprovalDecision === decision) {
+                            pendingAgentApprovalDecision = null
+                            update { copy(pendingAgentApproval = null) }
+                        }
+                    }
+                }
+
+                engineInstance.setOnToolResult { toolName, result ->
+                    if (generation == agentRunGeneration) {
+                        val safeResult = SecretRedactor.redact(result).take(700)
+                        update {
+                            copy(
+                                chatMessages = chatMessages + ChatMessage(
+                                    MessageRole.SYSTEM,
+                                    "Ferramenta $toolName: $safeResult"
+                                )
+                            )
+                        }
+                        persistActiveSession()
+                    }
+                }
+
+                val result = engineInstance.run(redactedGoal.text, initialContext)
+                if (generation != agentRunGeneration) return@launch
+
+                val safeFinal = SecretRedactor.redact(result.message)
+                    .ifBlank { "(O agente encerrou sem uma resposta final em texto.)" }
+                update {
+                    copy(
+                        chatMessages = chatMessages + ChatMessage(MessageRole.ASSISTANT, safeFinal),
+                        errorMessage = if (result.state == AgentEngineState.FAILED) "O agente não conseguiu concluir a tarefa." else null,
+                        errorDetail = result.error?.let { detail -> SecretRedactor.redact(detail).take(300) },
+                        noticeMessage = when (result.state) {
+                            AgentEngineState.COMPLETED -> "Execução do agente concluída. Confira os resultados registrados no chat."
+                            AgentEngineState.FAILED -> "Execução do agente encerrada com falha."
+                            AgentEngineState.CANCELLED -> "Execução do agente cancelada."
+                            else -> "Execução do agente encerrada."
+                        }
+                    )
+                }
+                persistActiveSession()
+            } catch (error: CancellationException) {
+                if (generation == agentRunGeneration) {
+                    update {
+                        copy(
+                            pendingAgentApproval = null,
+                            noticeMessage = "Execução do agente cancelada."
+                        )
+                    }
+                }
+                throw error
+            } catch (error: Exception) {
+                if (generation == agentRunGeneration) {
+                    update {
+                        copy(
+                            chatMessages = chatMessages + ChatMessage(
+                                MessageRole.SYSTEM,
+                                "Falha do agente: ${errorDetailFor(error) ?: "erro não detalhado"}"
+                            ),
+                            errorMessage = "O agente não conseguiu executar a tarefa.",
+                            errorDetail = errorDetailFor(error),
+                            pendingAgentApproval = null
+                        )
+                    }
+                    persistActiveSession()
+                }
+            } finally {
+                if (activeAgentEngine === engine) activeAgentEngine = null
+                pendingAgentApprovalDecision?.complete(false)
+                pendingAgentApprovalDecision = null
+                if (generation == agentRunGeneration) {
+                    update { copy(isAgentRunning = false, pendingAgentApproval = null) }
+                    agentJob = null
+                }
+            }
+        }
+    }
+
+    fun resolveAgentToolApproval(approved: Boolean) {
+        val decision = pendingAgentApprovalDecision ?: return
+        update {
+            copy(
+                pendingAgentApproval = null,
+                noticeMessage = if (approved) "Aprovação concedida. Executando a ferramenta." else "Operação recusada."
+            )
+        }
+        decision.complete(approved)
+    }
+
     fun approveAgentStep(stepId: String) {
         val plan = _uiState.value.agentPlan ?: return
         update { copy(agentPlan = AgentPlanner.approveStep(plan, stepId)) }
@@ -1922,6 +2125,10 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
 
     fun cancelAgentRun() {
         agentRunGeneration++
+        activeAgentEngine?.cancel()
+        activeAgentEngine = null
+        pendingAgentApprovalDecision?.complete(false)
+        pendingAgentApprovalDecision = null
         agentJob?.cancel()
         agentJob = null
         val plan = _uiState.value.agentPlan ?: run {
