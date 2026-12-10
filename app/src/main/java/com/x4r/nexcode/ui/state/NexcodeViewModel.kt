@@ -2154,10 +2154,23 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
         agentJob?.cancel()
         agentJob = null
         val plan = _uiState.value.agentPlan ?: run {
-            update { copy(isAgentRunning = false, noticeMessage = "Execução do agente cancelada.") }
+            update {
+                copy(
+                    isAgentRunning = false,
+                    pendingAgentApproval = null,
+                    noticeMessage = "Execução do agente cancelada."
+                )
+            }
             return
         }
-        update { copy(agentPlan = AgentPlanner.cancel(plan), isAgentRunning = false, noticeMessage = "Execução do agente cancelada.") }
+        update {
+            copy(
+                agentPlan = AgentPlanner.cancel(plan),
+                isAgentRunning = false,
+                pendingAgentApproval = null,
+                noticeMessage = "Execução do agente cancelada."
+            )
+        }
     }
 
     /** Apply a user-selected subset of hunks to the referenced SAF document. */
