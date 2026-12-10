@@ -77,8 +77,8 @@ fun workspaceToolRegistry(
                 }
                 ToolResult.Ok(if (json.isEmpty()) "(vazio)" else json)
             } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
+                throw e
+            } catch (e: Exception) {
                 ToolResult.Error("Não foi possível listar arquivos: ${e.message}")
             }
         },
@@ -103,8 +103,8 @@ fun workspaceToolRegistry(
                         workspace.writeFile(path!!, content!!)
                         ToolResult.Ok("Arquivo gravado: $path")
                     } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
+                        throw e
+                    } catch (e: Exception) {
                         ToolResult.Error("Não foi possível escrever o arquivo: ${e.message}")
                     }
                 }
@@ -131,8 +131,8 @@ fun workspaceToolRegistry(
                         workspace.renameFile(oldPath!!, newPath!!)
                         ToolResult.Ok("Arquivo renomeado: $oldPath -> $newPath")
                     } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
+                        throw e
+                    } catch (e: Exception) {
                         ToolResult.Error("Não foi possível renomear o arquivo: ${e.message}")
                     }
                 }
