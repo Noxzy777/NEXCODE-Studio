@@ -13,7 +13,7 @@
 ### Reliability/test changes
 
 1. `LinuxEnvironmentTest`: the Build Engine command assertion now calls `buildCommand(..., useSetsid = false)`. The test asserted that the first command is `/system/bin/sh`, but the production default conditionally wraps the command with `/system/bin/setsid`. The test now fixes that environmental variable instead of depending on the host.
-2. `ShizukuServiceTest`: the identity-probe test now accepts either a successful execution on Android (where `/system/bin/sh` exists) or a launch failure on a desktop JVM (where it may not exist). It still rejects a ShellPolicy/cwd denial. This changes the test expectation, not the identity-probe implementation.
+2. `ShizukuServiceTest`: the identity-probe test now checks that the probe reaches the command executor (an `exit=` result) on either Android or a desktop JVM. It explicitly rejects ShellPolicy/cwd-denial responses while allowing platform-specific exit codes. This changes the test expectation, not the identity-probe implementation.
 3. The reported ShellPolicy test failure named `script reading an absolute path outside the workspace is blocked` has **not** been fixed. Its behavior still needs reproduction and diagnosis with the actual Gradle/JUnit output.
 
 ### Tool-calling protocol foundation
