@@ -1,20 +1,21 @@
 # NEXCODE Studio assets
 
-This directory contains documentation and repository artwork, not automatically shipped Android resources.
+This directory contains repository artwork and documentation assets. Not every file here is packaged into the Android application.
 
 ## Branding
 
-- Repository banner: branding/repository-banner.svg — vector banner used by the GitHub README.
-- Official app icon, promo artwork, and the Pocket Linux/Tux concept illustration are maintained in the full source package under assets/branding/ and assets/illustrations/. Promotional/concept art must never be presented as a real app screenshot.
+- `branding/repository-banner.svg` is the banner displayed at the top of the GitHub README.
+- The official app icon and concept artwork are maintained separately under `docs/assets/`.
+- The promotional illustration is concept art, not an in-app screenshot.
 
 ## Icon set
 
-See icons/README.md for the matching SVG icons and their intended meanings.
+See [icons/README.md](icons/README.md) for the SVG icon set and its intended meanings.
 
 ## Guidelines
 
-- Preserve the official mark and its proportions.
-- Keep concept art distinct from real screenshots.
-- Use off-black, sage, and restrained emerald; avoid generic purple/blue AI gradients.
-- Keep repository-only artwork outside Android resources unless intentionally shipped in the app.
-- Record provenance and intended usage in docs/DESIGN_INSPIRATIONS.md.
+- Preserve the official app mark and its proportions.
+- Do not present promotional or concept artwork as a real application screenshot.
+- Keep the interface palette consistent with the project's design direction: off-black surfaces, muted sage actions, and restrained emerald brand accents.
+- Keep repository-only artwork outside Android resources unless it is intentionally shipped in the app.
+- Record asset provenance and intended use in [Design inspirations](../docs/DESIGN_INSPIRATIONS.md).
