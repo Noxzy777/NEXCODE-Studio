@@ -15,7 +15,7 @@ NEXCODE Studio is being developed toward a more dependable Android-first workspa
 - Keep errors, unsupported operations, and fallback modes visible to the user.
 
 ### 3. Validate on real devices
-- Complete installation and runtime testing on the target Redmi 13.
+- Complete installation and runtime testing on the target dispositivo Android físico.
 - Test storage providers, keyboard/insets, compact layouts, terminal sessions, and permission changes.
 - Record which features work on which Android/device combinations.
 

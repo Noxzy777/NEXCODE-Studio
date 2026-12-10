@@ -426,7 +426,7 @@ Regras: a **ordem** Workspace → Codex → Agent nunca muda; nenhum destino mud
 
 1. **Varredura de cor:** `grep` por `0xFF`/`#` fora de `NexcodeTheme.kt` deve retornar zero (exceto defaults documentados do highlighter, que apontam para a paleta). Qualquer roxo/azul é regressão.
 2. **Contraste:** re-medir os pares do §6 após a implementação (alvo: ≥4.5:1 texto normal, ≥3:1 texto grande/ícone).
-3. **Dispositivo (Redmi 13):** 3 painéis no largo (rotação paisagem/tablet se aplicável) e drawer+modos no estreito; Tux legível sem competir com código; Build e Modelos alcançáveis com o polegar no modo Chat; texto em escala ampliada sem sobreposição; foco por teclado externo percorrendo os 3 painéis.
+3. **Dispositivo (dispositivo Android físico):** 3 painéis no largo (rotação paisagem/tablet se aplicável) e drawer+modos no estreito; Tux legível sem competir com código; Build e Modelos alcançáveis com o polegar no modo Chat; texto em escala ampliada sem sobreposição; foco por teclado externo percorrendo os 3 painéis.
 4. **Estados:** percorrer a matriz loading/empty/error/success/permission/offline de cada tela do §5.2 e registrar o que foi visto em dispositivo.
 5. **Anti-pattern:** reaplicar o checklist do §9.
 
@@ -456,7 +456,7 @@ Regras: a **ordem** Workspace → Codex → Agent nunca muda; nenhum destino mud
 | 3.6 | Cor como único meio | ⚠️ **Vigiado.** Todo estado tem texto/ícone junto (ponto + rótulo; erro + mensagem; sucesso + check). Verificar nos estados novos (MCP, modelo). |
 | 3.7 | Animação em tudo / sem feedback | ✅ **Passa.** Zero animação decorativa; feedback obrigatório em toda ação (loading, streaming, progresso de build com etapas reais). |
 | 3.8 | Desktop espremido / mobile esticado | ✅ **Passa.** Adaptação por largura com mudança estrutural (3 painéis → drawer+modos), mesma ordem e mesmos nomes. |
-| 3.8 | Safe areas / teclado / rotação ignorados | ⚠️ **Vigiado.** `safeDrawing` já existe; testar teclado aberto sobre o Chat e rotação no Redmi 13. |
+| 3.8 | Safe areas / teclado / rotação ignorados | ⚠️ **Vigiado.** `safeDrawing` já existe; testar teclado aberto sobre o Chat e rotação no dispositivo Android físico. |
 
 ---
 

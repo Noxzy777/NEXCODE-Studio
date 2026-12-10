@@ -281,7 +281,7 @@ Ordem de prioridade para o redesign. "Origem" é o caminho completo dentro de
 | **O quê** | Instalação do toolchain Linux (bash, git, python, node) via pacotes Termux |
 | **Origem** | `app/src/main/java/com/androidharness/app/data/env/LinuxEnvironment.kt` (2.076 lin.), com `PackageIndex`/`TermuxLinkRewrite` no mesmo arquivo; `app/src/main/java/com/androidharness/app/data/env/PackageMirrors.kt`, `app/src/main/java/com/androidharness/app/data/env/PackageInstallStatus.kt` |
 | **Como adaptar** | É o arquivo mais trabalhoso da lista: extrair `PackageIndex` (parser do índice Debian), `TermuxLinkRewrite` (reescrita de symlinks/shebangs) e o instalador, removendo dependências de `SettingsRepository`, `WorkManager` e do `ShellPolicy` deles; plugar no `PocketLinuxRuntime` (`core/runtime/RuntimeContracts.kt`). Deps novas: OkHttp, commons-compress, xz (todas Apache-2.0; checar `minCompileSdk` p/ compileSdk 36). Não embutir `.deb`s no repo/APK — download em runtime, como eles fazem. |
-| **O que a implementação deve fazer** | (1) Portar em fatias testáveis (parser → extração → reescrita → instalação); (2) instalar `bash`, `git`, `python`, `node` no Redmi 13 e rodar `git --version`/`python3 --version` no prefix; (3) documentar mirrors e o tamanho do download. |
+| **O que a implementação deve fazer** | (1) Portar em fatias testáveis (parser → extração → reescrita → instalação); (2) instalar `bash`, `git`, `python`, `node` no dispositivo Android físico e rodar `git --version`/`python3 --version` no prefix; (3) documentar mirrors e o tamanho do download. |
 
 ### 5.3 Build tools Android (Fase E)
 
@@ -290,7 +290,7 @@ Ordem de prioridade para o redesign. "Origem" é o caminho completo dentro de
 | **O quê** | Localização de JDK, reparo de launchers d8/r8/apksigner, download verificado de `android.jar` |
 | **Origem** | `app/src/main/java/com/androidharness/app/data/env/AndroidBuildToolchain.kt`, `app/src/main/java/com/androidharness/app/data/env/AndroidBuildToolsSetup.kt`, `app/src/main/java/com/androidharness/app/data/env/AndroidSdk.kt` |
 | **Como adaptar** | Copiar quase direto: são `object`/`class` pequenos, Kotlin puro + OkHttp + `java.util.zip`. `AndroidSdkRepository.SUPPORTED_API = 26..36` (default 35) já casa com o NEXCODE. Ligar ao toolchain manager previsto na fronteira nº 5 de `docs/ARCHITECTURE.md` (downloads assinados/com checksum + manifesto de versões). Atenção: isto instala **só** `android.jar`; Gradle/JDK/d8/aapt2 vêm do pacote Termux (§5.2) — o build engine completo do NEXCODE precisa dos dois. |
-| **O que a implementação deve fazer** | (1) Portar os 3 arquivos; (2) expor status (Java home, D8, apksigner) na UI; (3) teste: baixar `android.jar` API 35 com verificação SHA-1 no Redmi 13. |
+| **O que a implementação deve fazer** | (1) Portar os 3 arquivos; (2) expor status (Java home, D8, apksigner) na UI; (3) teste: baixar `android.jar` API 35 com verificação SHA-1 no dispositivo Android físico. |
 
 ### 5.4 Shizuku (Fase F)
 
@@ -299,7 +299,7 @@ Ordem de prioridade para o redesign. "Origem" é o caminho completo dentro de
 | **O quê** | Acesso shell privilegiado (UID shell) sem root, via app Shizuku |
 | **Origem** | `app/src/main/java/com/androidharness/app/data/env/ShizukuManager.kt`, `app/src/main/java/com/androidharness/app/data/env/ShizukuCompatClient.kt`, `app/src/main/java/com/androidharness/app/data/env/ShizukuCompatMain.kt`, `app/src/main/java/com/androidharness/app/data/env/ShizukuCompatProtocol.kt`, `app/src/main/java/com/androidharness/app/data/env/ShizukuServiceBinding.kt`, `app/src/main/java/com/androidharness/app/data/env/HarnessUserService.kt`, `app/src/main/aidl/com/androidharness/app/IHarnessService.aidl`, `app/src/main/java/com/androidharness/app/data/env/ShizukuConnectionFailure.kt` |
 | **Como adaptar** | Adicionar deps `dev.rikka.shizuku:api:provider:13.1.5` (Apache-2.0; checar `minCompileSdk`). Portar o manager e o serviço AIDL com o package do NEXCODE; simplificar o `ShizukuCompat*` (protocolo de compatibilidade) só se o NEXCODE precisar dele — avaliar na implementação. O fluxo de permissão/UX (Settings → Terminal & device) deve ser redesenhado para o NEXCODE, não copiado. |
-| **O que a implementação deve fazer** | (1) Portar manager + AIDL; (2) teste no Redmi 13 com Shizuku instalado: `id -u` retornando `2000` (shell) via NEXCODE; (3) fallback documentado quando Shizuku não está instalado (tier app-uid). |
+| **O que a implementação deve fazer** | (1) Portar manager + AIDL; (2) teste no dispositivo Android físico com Shizuku instalado: `id -u` retornando `2000` (shell) via NEXCODE; (3) fallback documentado quando Shizuku não está instalado (tier app-uid). |
 
 ### 5.5 Diffs estilo Aider + rewind (transversal — agente e editor)
 
@@ -334,7 +334,7 @@ Ordem de prioridade para o redesign. "Origem" é o caminho completo dentro de
 |---|---|
 | **O quê** | Editor de código com gutter, undo/redo, busca, completion (View) |
 | **Origem** | Dep `io.github.Rosemoe.sora-editor:editor:0.23.6` (Apache-2.0) + `app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt`, `app/src/main/java/com/androidharness/app/ui/files/SmartEditorController.kt`, `app/src/main/java/com/androidharness/app/ui/files/CodeTokenizer.kt`, `app/src/main/java/com/androidharness/app/ui/files/BasicCodeLanguage.kt`, `app/src/main/java/com/androidharness/app/ui/files/MaterialCompletionAdapter.kt`, `app/src/main/java/com/androidharness/app/ui/files/EditorBufferViewModel.kt` |
-| **Como adaptar** | Avaliar lado a lado com o editor Fase A do NEXCODE (que já tem abas, undo/redo, highlighting, autocomplete, busca/substituir, diagnósticos). sora-editor é View → `AndroidView` no Compose. Não substituir o editor atual sem uma decisão do Gabriel; o valor imediato é o **tokenizer/linguagens** e o **controller de edição** como referência. Checar `minCompileSdk` da 0.23.6 contra compileSdk 36. |
+| **Como adaptar** | Avaliar lado a lado com o editor Fase A do NEXCODE (que já tem abas, undo/redo, highlighting, autocomplete, busca/substituir, diagnósticos). sora-editor é View → `AndroidView` no Compose. Não substituir o editor atual sem uma decisão do mantenedor do projeto; o valor imediato é o **tokenizer/linguagens** e o **controller de edição** como referência. Checar `minCompileSdk` da 0.23.6 contra compileSdk 36. |
 | **O que a implementação deve fazer** | (1) Spike: sora-editor em `AndroidView` abrindo um `.kt` do workspace SAF (via staging); (2) comparar memória/performance com o editor Fase A; (3) decisão documentada antes de adotar. |
 
 ### 5.9 Skills empacotadas (conteúdo — Fase B)
@@ -375,7 +375,7 @@ Ordem de prioridade para o redesign. "Origem" é o caminho completo dentro de
 4. **Shizuku** (§5.4) + **Wireless ADB** (opcional, §3.7): Fase F, depois do terminal funcionando no tier app-uid.
 5. **sora-editor — spike** (§5.8) e **skills** (§5.9): em paralelo, sem bloquear o resto.
 6. **Agente** (§5.10): por último, sobre todas as camadas acima, usando os contratos como referência.
-7. **Deferidos**: 9Router, CodeGraph binário, GPU local, plugins, GitHub — só após o núcleo acima estar verde no Redmi 13.
+7. **Deferidos**: 9Router, CodeGraph binário, GPU local, plugins, GitHub — só após o núcleo acima estar verde no dispositivo Android físico.
 
 ## 7. Riscos e ressalvas
 
@@ -385,7 +385,7 @@ Ordem de prioridade para o redesign. "Origem" é o caminho completo dentro de
 - **Termux packages são runtime, não bundle:** não commitar `.deb`s; o instalador baixa do repositório Termux. Verificar mirrors e licenças por pacote se o NEXCODE vier a redistribuir algo (hoje não é o caso).
 - **SAF:** todo acesso a arquivo portado passa pelo staging (§3.30); nenhum código do AndroidHarness pode receber um `content://` URI diretamente.
 - **NEXCODE sem licença:** antes de qualquer publicação, decidir a licença (`LICENSE-DECISION.md`) e incluir a atribuição MIT do AndroidHarness (§1.4) junto com os avisos das demais dependências.
-- **O que esta investigação NÃO fez:** não compilou o AndroidHarness, não executou nenhum teste dele, não verificou em aparelho nenhum comportamento reutilizado. Todo item ✅/🔶 aqui é viabilidade **por leitura de código**, a confirmar na implementação com testes no Redmi 13 — como exige o padrão do projeto ("nunca afirmar correção sem prova no aparelho").
+- **O que esta investigação NÃO fez:** não compilou o AndroidHarness, não executou nenhum teste dele, não verificou em aparelho nenhum comportamento reutilizado. Todo item ✅/🔶 aqui é viabilidade **por leitura de código**, a confirmar na implementação com testes no dispositivo Android físico — como exige o padrão do projeto ("nunca afirmar correção sem prova no aparelho").
 
 ---
 
