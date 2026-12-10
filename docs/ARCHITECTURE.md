@@ -1,73 +1,84 @@
-# Architecture — NEXCODE Studio
+# Architecture
 
-## Current vertical slice
+NEXCODE Studio is a native Android application built with Kotlin and Jetpack Compose. Its main layers are the Compose interface, a shared `NexcodeViewModel`, and focused components for workspace access, editing, AI providers, terminal sessions, project analysis, and Android tooling.
 
-`MainActivity` hosts the Compose app. `NexcodeViewModel` owns screen state and coordinates UI actions. `WorkspaceRepository` owns all document-provider access and performs blocking I/O on `Dispatchers.IO`. `ProjectExplorer` renders the tree and requests file operations. `CodeEditor` edits the content of the currently opened document. `ProjectSearchScreen` searches names and bounded UTF-8 content through the repository; each result retains its parent document ID so it can be opened without reconstructing a local filesystem path.
+## Application flow
 
 ```text
-Compose UI (NexcodeApp — REDESIGN: StudioTopBar, mode tabs Código/Chat/Preview,
-  explorer panel/drawer, bottom Terminal/Output/Problems panel, command palette)
-  ├── ProjectExplorer ─────┐
-  ├── CodeEditor ──────────┤
-  ├── ProjectSearchScreen ┤
-  ├── SettingsScreen ─────┤
-  ├── AssistantPanel ─────┤  (chat + agent plan + per-hunk diff review)
-  ├── TerminalPanel ──────┤  (PTY sessions / Output / Problems)
-  └── CodeGraphScreen ────┤  (RepoMap index + "onde é usado")
-                            v
-                     NexcodeViewModel
-                            |
-        +-------------------+-------------------+
-        |                   |                   |
-  WorkspaceRepository  ProviderConfigStore  TerminalManager
-  (SAF files)          KeystoreProviderKeyVault  (PTY / pipe)
-                       SharedPreferencesChatSessionStore
-                       FileCheckpointStore
-                       LocalLinuxEnvironment
-                       NexcodeShizukuManager
-                       RepoMapCache
+MainActivity
+  └── Compose application (NexcodeApp)
+        ├── Project explorer and workspace navigation
+        ├── Code editor and preview
+        ├── Assistant and AI Control Center
+        ├── Terminal, output, and problems panels
+        ├── Project map and search
+        └── Settings and integrations
+              |
+              v
+        NexcodeViewModel
+              |
+      +-------+---------+------------------+
+      |                 |                  |
+WorkspaceRepository  AI/provider layer  TerminalManager
+      |                 |                  |
+Android SAF        Android Keystore    PTY / shell fallback
+                    MCP client/server
+                    agent and checkpoints
+                    RepoMap
+                    Linux/build services
 ```
 
-## Modules (0.3.0 redesign)
+## Main components
 
-| Module | Role |
+| Area | Responsibility |
 |---|---|
-| `core/editor/` | Fase A editor logic: highlighting, autocomplete, diagnostics, find/replace, undo/redo history, `GutterWindow` (visible-range math). |
-| `core/text/` | `TextLines` — POSIX line model (ported from AndroidHarness). |
-| `core/diff/` | `TextDiff` — LCS line diff, hunks with 3 context lines, apply per hunk. |
-| `core/tools/` | `FuzzyEdit`, `SecretRedactor`, `ShellPolicy`, `UnifiedPatch` (ported from AndroidHarness; see `docs/THIRD_PARTY_NOTICES.md`). |
-| `core/repomap/` | `RepoMapGenerator`, `RepoSymbolExtractor`, `RepoMapCache` — project index + symbol search (ported from AndroidHarness, pure Kotlin). |
-| `core/agent/` | `AgentPlan` — plan state machine (ANALYZE → PROPOSE_DIFF → APPLY → VERIFY), approvals gate writes, checkpoints. |
-| `core/providers/` | `ProviderConfig` — OpenAI / Anthropic / OpenAI-compatible / Ollama; keys never stored in the model (only a `keyRef`). |
-| `core/ai/` | `AiProvider` / `StreamingAiProvider` / `HttpAiProvider` — streaming over `HttpURLConnection` (OpenAI-compat SSE, Anthropic SSE, Ollama NDJSON), cancellation via coroutine `isActive`. |
-| `core/storage/` | `KeystoreProviderKeyVault` (AES-256-GCM), `SharedPreferencesChatSessionStore` (max 200 msgs/session, never keys), `ProviderConfigStore`, `FileCheckpointStore` (path-validated snapshots). |
-| `core/palette/` | `CommandPalette` — flat registry of actions + open files, text search. |
-| `core/env/` | `AndroidBuildToolchain`, `AndroidSdk` (ported; listing parse + SHA-1 + atomic android.jar extraction), `LinuxEnvironment` (`PackageIndex` + `TermuxLinkRewrite` ported; full installer NOT ported — `EXTRACTION_BLOCKED`). |
-| `feature/terminal/` | `Pty` (JNI, native lib `nexcode_pty`), `TerminalEmulator`, `TerminalSession`, `TerminalManager` (PTY when the native lib is present, else a real `/system/bin/sh` pipe fallback labelled as such). |
-| `feature/shizuku/` | `NexcodeShizukuManager` (trimmed), `NexcodeUserService` + `INexcodeService.aidl` (ported from AndroidHarness). |
-| `feature/editor/`, `feature/explorer/`, `feature/search/`, `feature/settings/` | UI for the editor, tree, project search and settings (incl. provider configuration). |
-| `ui/` | `NexcodeApp` shell, `NexcodeViewModel`, theme, own vector icons (`NexcodeIcons`), shared components (`FeedbackBanner`, `TerminalPanel`, `AssistantPanel`, `StudioTopBar`, `CommandPaletteDialog`, `CodeGraphPanel`). |
+| `ui/` | Compose application shell, navigation, shared UI components, screen state, and user actions. |
+| `core/storage/` | SAF workspace access, provider configuration, encrypted credential storage, chat sessions, and file checkpoints. |
+| `core/editor/` and `feature/editor/` | Editing behavior, syntax highlighting, autocomplete, find/replace, diagnostics, and preview. |
+| `core/ai/` and `core/providers/` | Provider configuration, HTTP requests, streaming responses, context limits, and provider status. |
+| `core/agent/` and `core/diff/` | Agent workflow state, proposed patches, review, application, checkpoints, and rewind. |
+| `core/mcp/` | MCP protocol, Streamable HTTP transport, tool registry, invocation policy, and audit records. |
+| `core/repomap/` | Project structure and symbol indexing used to provide bounded workspace context. |
+| `feature/terminal/` | Terminal sessions, PTY integration through JNI, and shell fallback. |
+| `feature/shizuku/` | Optional Shizuku connection and explicitly authorized operations. |
+| `core/env/` | Android build tooling and Pocket Linux / PRoot integration. |
+| `feature/apkinspector/` | Read-only APK metadata and archive inspection. |
 
-## Important boundaries
+## Important design boundaries
 
-- A `documentId` is only meaningful inside the active tree URI. Do not reuse it after changing workspaces.
-- The repository must remain the only layer that calls `DocumentsContract` or the content resolver for project files.
-- File I/O must stay off the main thread.
-- The UI must not assume that every document provider implements optional operations.
-- File writes must verify the current content snapshot before replacing it; provider metadata alone is insufficient for conflict detection.
-- Every asynchronous operation must expose a loading or error state where the user needs feedback.
-- Recursive search must enforce file, directory, depth, result and byte budgets, including a bounded child query so one unusually large directory cannot defeat the overall scan cap.
-- Provider API keys live only in the Android Keystore (via `KeystoreProviderKeyVault`); the model stores only a `keyRef`. Keys never appear in logs, chat history, or commits.
-- Terminal input is gated by `ShellPolicy` (denied commands surface an error and are never sent); terminal output is redacted by `SecretRedactor`.
-- The agent never writes without an approval step and a checkpoint; without a configured provider it is BLOCKED, never faked.
-- AI, terminal, Linux and build interfaces are contracts only until an implementation is integrated and tested.
+### Workspace access
 
-## Next integration boundaries
+Project files are selected by the user through Android's Storage Access Framework. A SAF `content://` URI is not a normal filesystem path; code that reads or writes project documents should go through `WorkspaceRepository` and respect the capabilities of the selected document provider.
 
-1. A production code editor integration after license, maintenance and memory behavior review (sora-editor spike — see ROADMAP).
-2. A toolchain manager with signed/checksummed downloads and version manifests before executing Gradle/JDK binaries.
-3. Build and APK inspection workers with cancellation, resource limits and explicit output directories.
+Build and preview tools may need normal filesystem paths. Those workflows use an app-private staging area and must report synchronization conflicts rather than silently overwriting user files.
 
-## SAF to build tools
+### AI and credentials
 
-A SAF `content://` URI is not a filesystem path. Build tools expect normal paths and may spawn subprocesses. The build subsystem must therefore define a workspace staging strategy (copy only required source files into app-private storage, preserve project-relative paths, and sync outputs back with provider APIs), report sync conflicts, and never silently overwrite newer user files.
+Provider credentials are stored through the Android Keystore-backed vault. UI state and chat history should contain references to credentials, not the credentials themselves.
+
+Only the prompt and workspace context explicitly assembled for a request are sent to the configured AI provider. Requests can leave the device. Secret redaction is best-effort and is not a guarantee that every sensitive value will be detected.
+
+### Agent changes
+
+The agent workflow separates analysis, proposal, review, application, and verification. File changes must remain visible and subject to the approval/checkpoint flow. A tool or protocol response must not be treated as permission to write to the workspace.
+
+The MCP server's `propose_diff` operation validates a proposed diff; it does not apply the patch automatically.
+
+### Terminal and Linux
+
+The terminal executes real processes. The native PTY backend is used when available; a shell fallback is labeled as such. `ShellPolicy` is a best-effort preflight check, not a shell parser or operating-system sandbox.
+
+PRoot provides userspace compatibility. It is not kernel isolation and must not be treated as a security boundary. Shizuku operations require explicit user authorization and should be treated as privileged.
+
+### Build system
+
+The Android Build Engine stages project files and invokes build tools when the required JDK, Android SDK, NDK, CMake, and execution environment are available. A successful Kotlin compile is not proof that native assembly or on-device builds work.
+
+## Current integration limits
+
+- MCP stdio server launching is not available in the 1.0.0 release.
+- The ARM64 build environment used for the latest validation attempt could not execute the installed x86-64 CMake binary.
+- Physical-device runtime validation is still pending.
+- Some integrations depend on external services, permissions, or locally installed toolchains.
+
+For current test results, see [validation-1.0.0.md](validation-1.0.0.md). For security implications, see [SECURITY_MODEL.md](SECURITY_MODEL.md).
