@@ -1,43 +1,33 @@
-# Release — NEXCODE Studio
+# Release process
 
-## Current status
+## Published version
 
-**No release has been published.** The first public release is planned as
-**v0.2.0 (preview)**, not 1.0.0 — the scope of a 1.0 IDE is not implemented.
+NEXCODE Studio **1.0.0** is the first public GitHub release.
 
-## Release gates (all must pass)
+- [Release page](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0)
+- [DEBUG APK](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/NEXCODE-1.0.0-DEBUG.apk)
+- [Source archive](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/nexcode-1.0.0-source.zip)
+- [SHA-256 checksums](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/SHA256SUMS.txt)
 
-1. `./gradlew testDebugUnitTest` green.
-2. `./gradlew lintDebug` — no new `Error` findings.
-3. `./gradlew assembleDebug` green; APK hash recorded (SHA-256).
-4. Device checklist in `docs/TESTING.md` executed on at least one physical
-   API 26+ device (pending — Gabriel's Redmi 13).
-5. License chosen by Gabriel and `LICENSE` added (see `LICENSE-DECISION.md`).
-   **Do not publish as open source without a license file.**
-6. No secrets in code or git history; no keystore, `local.properties`,
-   tokens or private files committed.
-7. `docs/OPEN_SOURCE_CHECKLIST.md` fully checked.
-8. Gabriel's explicit authorization before any GitHub action (repo creation,
-   push, release). **This mission stops before GitHub.**
+The APK is a DEBUG build for testing. It is not a production-signed release.
 
-## Release contents (v0.2.0 preview)
+## Before publishing a later version
 
-- Source code at the `v0.2.0` tag (project files at the repository root, no
-  extra `nexcode-studio-mvp/` folder).
-- Debug APK (`app-debug.apk`) + SHA-256.
-- Release notes: what works (workspace SAF, editor, search, Fase A editor),
-  what does not (AI, terminal, Pocket Linux, build engine, Shizuku, APK
-  Inspector, live preview — see `docs/ROADMAP.md`), known limitations.
-- `CHANGELOG.md` entry for the version.
+1. Confirm that the source version, tag, release notes, and downloadable artifacts all refer to the same version.
+2. Run the complete unit-test task and resolve failures or explain any accepted exceptions.
+3. Run lint and review warnings as well as errors.
+4. Complete debug and release APK assembly in a compatible environment.
+5. Install and exercise the APK on physical Android devices.
+6. Check package name, version metadata, ABIs, native libraries, and SHA-256 hashes.
+7. Review secrets, signing material, third-party notices, and the final source archive.
+8. Publish only the artifacts that were actually generated and verified.
 
-## Signing
-
-Debug builds use Gradle's debug signing. A signed release build requires a
-real, protected keystore owned by Gabriel — never generate a throwaway
-keystore, never commit one, never invent a signature. Release signing is
-out of scope until Gabriel decides the signing process.
+A debug APK must always be labeled DEBUG. A production APK requires a protected release keystore, a verified signing configuration, and installation testing. Never describe an unsigned or debuggable build as production-ready.
 
 ## Versioning
 
-SemVer: `0.2.0` = workspace foundation + Fase A editor. Patch versions for
-fixes; minor versions for each implemented phase (B–H) once validated.
+Use Git tags and GitHub Releases for versions that are actually published. Development snapshots and internal candidates do not belong in the public release changelog. Do not reserve version numbers for plans that have not shipped.
+
+## Source availability and license
+
+The repository makes the source code publicly viewable under the project's current **All Rights Reserved** license. It is not currently an open-source-licensed project. See [LICENSE](../LICENSE).
