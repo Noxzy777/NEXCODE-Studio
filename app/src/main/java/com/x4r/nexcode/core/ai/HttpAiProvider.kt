@@ -140,7 +140,7 @@ class HttpAiProvider(
                     response.append(buffer, 0, count)
                 }
             }
-            OpenAiToolProtocol.parseResponse(SecretRedactor.redact(response.toString()))
+            OpenAiToolProtocol.parseResponse(response.toString())
         } finally {
             connection.disconnect()
         }
