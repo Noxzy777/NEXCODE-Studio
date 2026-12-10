@@ -1,3 +1,5 @@
+> **Historical design review:** this document was written for the 0.2.0 redesign. The feature status and build/test results quoted below describe that earlier source snapshot and are not the current 1.0.0 state. For the current interface direction, see [design-direction-1.0.0.md](design-direction-1.0.0.md).
+
 # REDESIGN — NEXCODE Studio 0.2.0 → Direção Visual Nativa
 
 **Escopo deste documento:** auditoria de design + especificação da direção visual do redesign nativo (Jetpack Compose, sem WebView). **Nenhum arquivo `.kt`, `.kts` ou XML foi modificado.** Este documento é análise e especificação apenas.
