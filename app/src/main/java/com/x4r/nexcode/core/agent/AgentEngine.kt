@@ -3,18 +3,13 @@ package com.x4r.nexcode.core.agent
 import com.x4r.nexcode.core.ai.AiRequest
 import com.x4r.nexcode.core.ai.AiToolCall
 import com.x4r.nexcode.core.ai.AiToolMessage
-import com.x4r.nexcode.core.ai.AiToolTurnResponse
 import com.x4r.nexcode.core.ai.ToolCallingAiProvider
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.withContext
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 enum class AgentEngineState {
     IDLE,
@@ -47,23 +42,34 @@ class AgentEngine(
     private val maxTurns: Int = 10,
     private val maxToolCallsPerTurn: Int = 5,
 ) {
+    private val state = AtomicReference(AgentEngineState.IDLE)
+    private val running = AtomicBoolean(false)
 
-    private val state = AtomicInteger(AgentEngineState.IDLE.ordinal)
-    private val currentJob = ConcurrentHashMap<String, Job>(1)
-    private var onApprovalRequest: ((AgentApprovalRequest) -> Boolean)? = null
+    @Volatile
+    private var runJob: Job? = null
+
+    @Volatile
+    private var onApprovalRequest: (suspend (AgentApprovalRequest) -> Boolean)? = null
+
+    @Volatile
     private var onToolResult: ((String, String) -> Unit)? = null
+
+    @Volatile
     private var onTurnComplete: ((AgentEngineResult) -> Unit)? = null
 
+    init {
+        require(maxTurns in 1..30) { "O limite de turnos deve ficar entre 1 e 30." }
+        require(maxToolCallsPerTurn in 1..10) { "O limite de chamadas por turno deve ficar entre 1 e 10." }
+    }
+
     val currentState: AgentEngineState
-        get() = AgentEngineState.values()[state.get()]
+        get() = state.get()
 
     val isRunning: Boolean
-        get() {
-            val s = currentState
-            return s == AgentEngineState.RUNNING || s == AgentEngineState.WAITING_APPROVAL
-        }
+        get() = currentState == AgentEngineState.RUNNING ||
+            currentState == AgentEngineState.WAITING_APPROVAL
 
-    fun setOnApprovalRequest(callback: (AgentApprovalRequest) -> Boolean) {
+    fun setOnApprovalRequest(callback: suspend (AgentApprovalRequest) -> Boolean) {
         onApprovalRequest = callback
     }
 
@@ -75,14 +81,18 @@ class AgentEngine(
         onTurnComplete = callback
     }
 
+    /**
+     * Cancels the coroutine that owns [run]. The engine deliberately does not
+     * create a detached Job: provider calls, approvals and tools all remain
+     * children of the caller's structured coroutine.
+     */
     fun cancel() {
-        currentJob.values.forEach { it.cancel() }
-        currentJob.clear()
-        state.set(AgentEngineState.CANCELLED.ordinal)
+        state.set(AgentEngineState.CANCELLED)
+        runJob?.cancel(CancellationException("Execução do agente cancelada pelo usuário."))
     }
 
     suspend fun run(goal: String, initialContext: String): AgentEngineResult {
-        if (isRunning) {
+        if (!running.compareAndSet(false, true)) {
             return AgentEngineResult(
                 state = AgentEngineState.FAILED,
                 message = "Agente já está em execução.",
@@ -90,175 +100,162 @@ class AgentEngine(
             )
         }
 
-        state.set(AgentEngineState.RUNNING.ordinal)
-        val job = Job()
-        currentJob["main"] = job
+        val callerJob = currentCoroutineContext()[Job]
+        runJob = callerJob
+        state.set(AgentEngineState.RUNNING)
 
         return try {
-            coroutineScope {
-                executeLoop(goal, initialContext)
-            }
-        } catch (e: CancellationException) {
-            state.set(AgentEngineState.CANCELLED.ordinal)
-            AgentEngineResult(
-                state = AgentEngineState.CANCELLED,
-                message = "Execução cancelada pelo usuário.",
-                error = e.message,
+            require(goal.isNotBlank()) { "A tarefa do agente não pode ficar vazia." }
+
+            val history = mutableListOf(
+                AiToolMessage(role = "user", content = goal)
             )
-        } catch (e: Exception) {
-            state.set(AgentEngineState.FAILED.ordinal)
-            AgentEngineResult(
-                state = AgentEngineState.FAILED,
-                message = "Erro durante a execução: ${e.message}",
-                error = e.message,
-            )
-        } finally {
-            currentJob.remove("main")
-            if (state.get() == AgentEngineState.RUNNING.ordinal) {
-                state.set(AgentEngineState.IDLE.ordinal)
-            }
-        }
-    }
+            val allCalls = mutableListOf<AiToolCall>()
+            val allResults = mutableListOf<String>()
+            val seenCallIds = mutableSetOf<String>()
+            val definitions = registry.definitions()
 
-    private suspend fun executeLoop(goal: String, initialContext: String): AgentEngineResult {
-        var context = initialContext
-        var turn = 0
+            require(definitions.isNotEmpty()) { "Nenhuma ferramenta está disponível para o agente." }
 
-        while (state.get() != AgentEngineState.CANCELLED.ordinal) {
-            turn++
-            if (turn > maxTurns) {
-                return AgentEngineResult(
-                    state = AgentEngineState.COMPLETED,
-                    message = "Limite de turnos atingido ($maxTurns).",
-                    error = "Max turns reached",
-                )
-            }
+            for (turn in 1..maxTurns) {
+                currentCoroutineContext().ensureActive()
+                state.set(AgentEngineState.RUNNING)
 
-            val messages = buildMessages(goal, context)
-
-            val turnResponse = withContext(Dispatchers.Default) {
-                provider.generateToolTurn(
+                val response = provider.generateToolTurn(
                     request = AiRequest(
-                        prompt = goal,
-                        systemInstruction = "Você é um agente de programação NEXCODE. Use as ferramentas disponíveis para ajudar o usuário.",
-                        context = listOf(context),
+                        prompt = "",
+                        systemInstruction = "Você é o agente de programação do NEXCODE Studio. " +
+                            "Trabalhe somente no workspace selecionado e use as ferramentas disponibilizadas. " +
+                            "Nunca alegue que uma operação foi feita sem receber o resultado da ferramenta. " +
+                            "Peça aprovação antes de qualquer alteração.",
+                        context = if (initialContext.isBlank()) emptyList() else listOf(initialContext),
                     ),
-                    tools = registry.definitions(),
-                    history = messages,
+                    tools = definitions,
+                    history = history,
                 )
-            }
 
-            if (turnResponse.toolCalls.isEmpty()) {
-                return AgentEngineResult(
-                    state = AgentEngineState.COMPLETED,
-                    message = turnResponse.text,
-                )
-            }
-
-            val callsToProcess = turnResponse.toolCalls.take(maxToolCallsPerTurn)
-            val results = mutableListOf<String>()
-
-            for (call in callsToProcess) {
-                if (state.get() == AgentEngineState.CANCELLED.ordinal) break
-
-                val registration = registry.find(call.name)
-                if (registration == null) {
-                    results.add("Erro: ferramenta '${call.name}' não encontrada.")
-                    continue
+                currentCoroutineContext().ensureActive()
+                if (response.toolCalls.isEmpty()) {
+                    state.set(AgentEngineState.COMPLETED)
+                    return AgentEngineResult(
+                        state = AgentEngineState.COMPLETED,
+                        message = response.text,
+                        toolCalls = allCalls.toList(),
+                        toolResults = allResults.toList(),
+                    )
                 }
 
-                if (registration.requiresApproval) {
-                    val approvalRequest = AgentApprovalRequest(
-                        toolCall = call,
-                        toolName = registration.name,
-                        argumentsJson = call.argumentsJson,
-                        requiresApproval = true,
-                        isDestructive = registration.isDestructive,
-                    )
-
-                    state.set(AgentEngineState.WAITING_APPROVAL.ordinal)
-
-                    val approved = onApprovalRequest?.invoke(approvalRequest) ?: false
-
-                    if (!approved) {
-                        results.add("Ferramenta '${registration.name}' não aprovada pelo usuário.")
-                        continue
+                response.toolCalls.forEach { call ->
+                    require(call.id.isNotBlank() && seenCallIds.add(call.id)) {
+                        "O provedor retornou um ID de chamada de ferramenta vazio ou duplicado."
+                    }
+                    require(call.name.isNotBlank()) {
+                        "O provedor retornou uma chamada de ferramenta sem nome."
                     }
                 }
 
-                state.set(AgentEngineState.RUNNING.ordinal)
-                val result = withContext(Dispatchers.Default) {
-                    registration.execute(call.argumentsJson)
+                // Keep the assistant message and every matching tool result.
+                // OpenAI-compatible APIs require this exact call-id round trip.
+                history += AiToolMessage(
+                    role = "assistant",
+                    content = response.text,
+                    toolCalls = response.toolCalls,
+                )
+
+                val turnResults = mutableListOf<String>()
+                for ((index, call) in response.toolCalls.withIndex()) {
+                    currentCoroutineContext().ensureActive()
+                    allCalls += call
+
+                    val resultText = when {
+                        index >= maxToolCallsPerTurn ->
+                            "Bloqueado: o limite de $maxToolCallsPerTurn chamadas por turno foi atingido."
+                        else -> executeApprovedCall(call)
+                    }.take(MAX_TOOL_RESULT_CHARS)
+
+                    turnResults += resultText
+                    allResults += resultText
+                    history += AiToolMessage(
+                        role = "tool",
+                        content = resultText,
+                        toolCallId = call.id,
+                        name = call.name,
+                    )
+                    onToolResult?.invoke(call.name, resultText)
                 }
 
-                val resultJson = when (result) {
-                    is ToolResult.Ok -> result.resultJson
-                    is ToolResult.Error -> "Erro: ${result.message}"
-                    is ToolResult.Failure -> "Erro: ${result.throwable.message ?: result.throwable::class.simpleName}"
-                }
-
-                results.add(resultJson)
-                onToolResult?.invoke(call.name, resultJson)
+                onTurnComplete?.invoke(
+                    AgentEngineResult(
+                        state = AgentEngineState.RUNNING,
+                        message = response.text,
+                        toolCalls = response.toolCalls,
+                        toolResults = turnResults,
+                    )
+                )
             }
 
-            context = buildUpdatedContext(context, turnResponse, results)
-
-            onTurnComplete?.invoke(
-                AgentEngineResult(
-                    state = AgentEngineState.RUNNING,
-                    message = turnResponse.text,
-                    toolCalls = callsToProcess,
-                    toolResults = results,
-                )
+            state.set(AgentEngineState.FAILED)
+            AgentEngineResult(
+                state = AgentEngineState.FAILED,
+                message = "O agente atingiu o limite de $maxTurns turnos sem concluir a tarefa.",
+                toolCalls = allCalls.toList(),
+                toolResults = allResults.toList(),
+                error = "Max turns reached",
             )
+        } catch (error: CancellationException) {
+            state.set(AgentEngineState.CANCELLED)
+            throw error
+        } catch (error: Exception) {
+            state.set(AgentEngineState.FAILED)
+            AgentEngineResult(
+                state = AgentEngineState.FAILED,
+                message = "Erro durante a execução: ${error.message ?: error::class.simpleName}",
+                error = error.message,
+            )
+        } finally {
+            if (runJob === callerJob) runJob = null
+            running.set(false)
+            if (state.get() == AgentEngineState.RUNNING || state.get() == AgentEngineState.WAITING_APPROVAL) {
+                state.set(AgentEngineState.IDLE)
+            }
         }
-
-        return AgentEngineResult(
-            state = AgentEngineState.COMPLETED,
-            message = "Execução concluída.",
-        )
     }
 
-    private fun buildMessages(goal: String, context: String): List<AiToolMessage> {
-        val messages = mutableListOf<AiToolMessage>()
+    private suspend fun executeApprovedCall(call: AiToolCall): String {
+        val registration = registry.find(call.name)
+            ?: return "Erro: ferramenta '${call.name}' não está registrada."
 
-        messages.add(AiToolMessage(
-            role = "system",
-            content = "Você é um agente de programação do NEXCODE Studio. Seu objetivo é: $goal. " +
-                "Use as ferramentas disponíveis para ler, escrever e modificar arquivos no workspace. " +
-                "Sempre mostre ao usuário o que está fazendo e peça aprovação para alterações destrutivas.",
-        ))
+        if (registration.requiresApproval) {
+            state.set(AgentEngineState.WAITING_APPROVAL)
+            val approval = onApprovalRequest?.invoke(
+                AgentApprovalRequest(
+                    toolCall = call,
+                    toolName = registration.name,
+                    argumentsJson = call.argumentsJson,
+                    requiresApproval = true,
+                    isDestructive = registration.isDestructive,
+                )
+            ) ?: false
 
-        if (context.isNotEmpty()) {
-            messages.add(AiToolMessage(
-                role = "user",
-                content = "Contexto do workspace:\n$context",
-            ))
+            currentCoroutineContext().ensureActive()
+            if (!approval) return "Operação '${registration.name}' recusada ou não aprovada pelo usuário."
         }
 
-        return messages
+        state.set(AgentEngineState.RUNNING)
+        currentCoroutineContext().ensureActive()
+        val result = registration.execute(call.argumentsJson)
+        currentCoroutineContext().ensureActive()
+
+        return when (result) {
+            is ToolResult.Ok -> result.resultJson
+            is ToolResult.Error -> "Erro: ${result.message}"
+            is ToolResult.Failure -> "Erro: ${result.throwable.message ?: result.throwable::class.simpleName}"
+        }
     }
 
-    private fun buildUpdatedContext(
-        previousContext: String,
-        turnResponse: AiToolTurnResponse,
-        toolResults: List<String>,
-    ): String {
-        val sb = StringBuilder()
-        if (previousContext.isNotEmpty()) {
-            sb.append(previousContext).append("\n\n")
-        }
-        sb.append("Turno executado.\n")
-        if (turnResponse.text.isNotEmpty()) {
-            sb.append("Resposta do agente: ").append(turnResponse.text).append("\n")
-        }
-        for ((index, result) in toolResults.withIndex()) {
-            sb.append("Resultado da ferramenta $index: ").append(result).append("\n")
-        }
-        return sb.toString()
-    }
+    fun stop() = cancel()
 
-    fun stop() {
-        cancel()
+    private companion object {
+        const val MAX_TOOL_RESULT_CHARS = 24_000
     }
 }
