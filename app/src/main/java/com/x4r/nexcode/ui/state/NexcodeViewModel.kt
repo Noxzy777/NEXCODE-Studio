@@ -2014,7 +2014,11 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
                         }
                     }
                 )
-                routing.initialize(snapshot.files.filter { it.path in workspaceContext.modifiablePaths })
+                routing.initialize(
+                    expectedTreeUri = selectedWorkspace.treeUri,
+                    expectedRootDocumentId = selectedWorkspace.rootDocumentId,
+                    initiallyModifiableFiles = snapshot.files.filter { it.path in workspaceContext.modifiablePaths }
+                )
                 currentCoroutineContext().ensureActive()
                 val engineInstance = AgentEngine(
                     provider = toolProvider,
