@@ -138,6 +138,23 @@ class AgentEngineTest {
     }
 
     @Test
+    fun `duplicate tool call ids are rejected before execution`() = kotlinx.coroutines.runBlocking {
+        val calls = listOf(
+            AiToolCall("duplicate_id", "read_file", """{"path":"one.txt"}"""),
+            AiToolCall("duplicate_id", "read_file", """{"path":"two.txt"}""")
+        )
+        val provider = QueueProvider(AiToolTurnResponse("", calls, "tool_calls"))
+        var executions = 0
+        val engine = AgentEngine(provider, registry { executions++; ToolResult.Ok("ok") })
+
+        val result = engine.run("Leia os arquivos", "")
+
+        assertEquals(AgentEngineState.FAILED, result.state)
+        assertEquals(0, executions)
+        assertTrue(result.error?.contains("duplicado") == true)
+    }
+
+    @Test
     fun `tool calls above the per turn limit are not executed`() = kotlinx.coroutines.runBlocking {
         val calls = listOf(
             AiToolCall("call_1", "read_file", """{"path":"one.txt"}"""),
