@@ -249,6 +249,9 @@ class WorkspaceToolRouting(
         if (!expected.equals(snapshot.contentSha256, ignoreCase = true)) {
             throw WorkspaceException("O arquivo $old foi alterado depois da última leitura. A renomeação foi bloqueada.")
         }
+        if (SecretRedactor.redact(snapshot.content) != snapshot.content) {
+            throw WorkspaceException("A renomeação foi bloqueada porque o arquivo contém um possível segredo. Revise-o manualmente.")
+        }
 
         beforeFileMutation(old, oldEntry.documentId, "rename")
         val renamed = withContext(Dispatchers.IO) {
@@ -284,6 +287,9 @@ class WorkspaceToolRouting(
         }
         if (!expected.equals(snapshot.contentSha256, ignoreCase = true)) {
             throw WorkspaceException("O arquivo $path foi alterado depois da última leitura. A exclusão foi bloqueada.")
+        }
+        if (SecretRedactor.redact(snapshot.content) != snapshot.content) {
+            throw WorkspaceException("A exclusão foi bloqueada porque o arquivo contém um possível segredo. Revise-o manualmente.")
         }
 
         beforeFileMutation(path, entry.documentId, "delete")
