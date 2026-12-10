@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Monochrome launcher icon (Android 13+ themed icons). Single-color
+         silhouette of the NEXCODE "N" — same geometry as the former flat
+         launcher mark, drawn in white; the launcher tints it. The official
+         brand icon (emerald ribbon "N" with gradient/glow) lives in
+         docs/assets/nexcode-icon-official.jpg and is the adaptive-icon
+         foreground; it is NOT flattened into the monochrome variant, which
+         must stay a single solid shape by platform rule. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27,78 L27,30 L39,30 L69,64 L69,30 L81,30 L81,78 L69,78 L39,44 L39,78 Z" />
+</vector>

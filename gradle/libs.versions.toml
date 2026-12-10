@@ -1,0 +1,50 @@
+# NEXCODE Studio — version catalog (0.9.9, Equipe D).
+#
+# Mechanical adoption only: every version below is copied verbatim from the
+# hardcoded declarations in app/build.gradle.kts / build.gradle.kts at 0.9.3.1.
+# NO version is changed by this file. In particular the Compose BOM
+# (2025.09.01), Activity (1.10.1) and Lifecycle (2.9.3) pins are INTENTIONAL
+# (see app/build.gradle.kts and docs/BUILD_GUIDE.md): the newer BOM
+# 2026.12.00 / Activity 1.13.0 / Lifecycle 2.11.1 failed the API-36 AAR
+# metadata check on 2026-12-07; upgrade only with a complete SDK-37 build.
+#
+# Kotlin 2.5.0 (H-11): fixes CVE-2026-53914 / GHSA-r937-wjx7-w2jp (unsafe
+# deserialization in the Kotlin build cache; fixed in >= 2.4.20-Beta1).
+# xz 1.12 (M-18): latest available; 1.10 had no OSV entry but is outdated.
+
+[versions]
+agp = "9.5.0"
+kotlin = "2.5.0"
+composeBom = "2025.09.01"
+activity = "1.10.1"
+lifecycle = "2.9.3"
+shizuku = "13.1.5"
+xz = "1.12"
+junit = "4.13.2"
+# org.json for unit tests only (M-01, 0.9.9 second audit): unit tests run
+# against android.jar with isReturnDefaultValues=true, so org.json methods
+# return null there (JSONObject.toString() == null breaks HttpAiProvider
+# tests). The real org.json:json on the test classpath shadows the stub.
+# Test scope only — production keeps Android's org.json.
+json = "20260719"
+
+[libraries]
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity" }
+compose-foundation = { module = "androidx.compose.foundation:foundation" }
+compose-ui = { module = "androidx.compose.ui:ui" }
+compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
+shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
+xz = { module = "org.tukaani:xz", version.ref = "xz" }
+junit = { module = "junit:junit", version.ref = "junit" }
+org-json = { module = "org.json:json", version.ref = "json" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

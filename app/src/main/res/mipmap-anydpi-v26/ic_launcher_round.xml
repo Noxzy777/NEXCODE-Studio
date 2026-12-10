@@ -1,0 +1,10 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <!-- Official brand icon (Gabriel, 2026-12-07): emerald ribbon "N" with
+         gradient/glow on off-black, from docs/assets/nexcode-icon-official.jpg
+         (SHA-256 7637be3d…). The 432x432 foreground is the artwork scaled to
+         80% and centered on #0F1115 so the whole "N" stays inside the 66dp
+         safe zone on every launcher mask shape. -->
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>
