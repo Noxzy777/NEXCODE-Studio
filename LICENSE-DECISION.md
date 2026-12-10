@@ -1,11 +1,9 @@
-# License decision required
+# License decision
 
-No license has been selected for NEXCODE Studio yet. Do not publish this repository as an open-source release until the maintainer chooses a license and adds its full text as `LICENSE`.
+NEXCODE Studio is distributed under the **All Rights Reserved** terms in the repository-root [LICENSE](LICENSE).
 
-Common choices to review:
+The source is publicly viewable, but the project has not been released under an OSI-approved open-source license. Access to the repository does not grant permission to copy, modify, redistribute, sublicense, or commercially use NEXCODE's original code, documentation, or assets.
 
-- **MIT**: short and permissive, with minimal conditions.
-- **Apache-2.0**: permissive and includes an express patent license plus NOTICE/attribution requirements.
-- **GPL-3.0-or-later**: copyleft; derivative distributions must comply with its source-sharing terms.
+Third-party components remain subject to their own licenses. See [Third-party notices](docs/THIRD_PARTY_NOTICES.md) and the applicable source-file headers.
 
-The license decision must also account for every future editor/runtime dependency and bundled asset. This note is not legal advice.
+This decision replaces the earlier, superseded note that the project license had not yet been selected.
