@@ -1987,7 +1987,7 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
                 }
 
                 val routing = WorkspaceToolRouting(repository)
-                routing.initialize()
+                routing.initialize(snapshot.files.filter { it.path in workspaceContext.modifiablePaths })
                 currentCoroutineContext().ensureActive()
                 val engineInstance = AgentEngine(
                     provider = toolProvider,
