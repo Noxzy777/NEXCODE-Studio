@@ -1,0 +1,31 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+.DS_Store
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local secrets and signing material
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+secrets.properties
+keystore.properties
+
+# Generated release artifacts
+*.apk
+*.aab
+*.apks
+
+# Local agent scratch
+.superpowers/
+
+# Local development worktrees
+.worktrees/
