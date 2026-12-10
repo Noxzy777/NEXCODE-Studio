@@ -167,11 +167,16 @@ class AgentEngine(
                     currentCoroutineContext().ensureActive()
                     allCalls += call
 
-                    val resultText = when {
+                    val rawResult = when {
                         index >= maxToolCallsPerTurn ->
                             "Bloqueado: o limite de $maxToolCallsPerTurn chamadas por turno foi atingido."
                         else -> executeApprovedCall(call)
-                    }.take(MAX_TOOL_RESULT_CHARS)
+                    }
+                    val resultText = if (rawResult.length > MAX_TOOL_RESULT_CHARS) {
+                        rawResult.take(MAX_TOOL_RESULT_CHARS - TRUNCATION_NOTICE.length) + TRUNCATION_NOTICE
+                    } else {
+                        rawResult
+                    }
 
                     turnResults += resultText
                     allResults += resultText
@@ -184,6 +189,7 @@ class AgentEngine(
                     onToolResult?.invoke(call.name, resultText)
                 }
 
+                state.set(AgentEngineState.RUNNING)
                 onTurnComplete?.invoke(
                     AgentEngineResult(
                         state = AgentEngineState.RUNNING,
@@ -257,5 +263,6 @@ class AgentEngine(
 
     private companion object {
         const val MAX_TOOL_RESULT_CHARS = 24_000
+        const val TRUNCATION_NOTICE = "\n[resultado truncado pelo limite de contexto do agente]"
     }
 }
