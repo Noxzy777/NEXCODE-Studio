@@ -365,7 +365,7 @@ exit 0
     @Test fun `Android Build Engine passes the native aapt2 override to Gradle`() {
         val wrapper = File("/tmp/nexcode project/gradlew")
         val buildTools = File("/tmp/nexcode sdk/build-tools/37.0.0")
-        val command = AndroidOnDeviceBuildEngine.buildCommand(wrapper, buildTools)
+        val command = AndroidOnDeviceBuildEngine.buildCommand(wrapper, buildTools, useSetsid = false)
         assertEquals("/system/bin/sh", command.first())
         assertTrue(command.contains("-Pandroid.aapt2FromMavenOverride=${File(buildTools, "aapt2").absolutePath}"))
         assertEquals("assembleDebug", command.last())
