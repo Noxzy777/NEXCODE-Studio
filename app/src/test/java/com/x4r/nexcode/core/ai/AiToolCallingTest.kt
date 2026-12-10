@@ -65,7 +65,7 @@ class AiToolCallingTest {
                     "type": "function",
                     "function": {
                       "name": "read_file",
-                      "arguments": "{\\"path\\":\\"README.md\\"}"
+                      "arguments": "{\"path\":\"README.md\"}"
                     }
                   }]
                 }
