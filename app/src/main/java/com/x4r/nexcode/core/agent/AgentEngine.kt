@@ -113,6 +113,7 @@ class AgentEngine(
             val allCalls = mutableListOf<AiToolCall>()
             val allResults = mutableListOf<String>()
             val seenCallIds = mutableSetOf<String>()
+            var totalToolResultChars = 0
             val definitions = registry.definitions()
 
             require(definitions.isNotEmpty()) { "Nenhuma ferramenta está disponível para o agente." }
@@ -170,13 +171,20 @@ class AgentEngine(
                     val rawResult = when {
                         index >= maxToolCallsPerTurn ->
                             "Bloqueado: o limite de $maxToolCallsPerTurn chamadas por turno foi atingido."
+                        totalToolResultChars >= MAX_TOTAL_TOOL_RESULT_CHARS ->
+                            "Bloqueado: o limite total de saída das ferramentas foi atingido; nenhuma nova ferramenta foi executada."
                         else -> executeApprovedCall(call)
                     }
-                    val resultText = if (rawResult.length > MAX_TOOL_RESULT_CHARS) {
-                        rawResult.take(MAX_TOOL_RESULT_CHARS - TRUNCATION_NOTICE.length) + TRUNCATION_NOTICE
-                    } else {
-                        rawResult
+                    val remainingBudget = (MAX_TOTAL_TOOL_RESULT_CHARS - totalToolResultChars).coerceAtLeast(0)
+                    val resultLimit = minOf(MAX_TOOL_RESULT_CHARS, remainingBudget)
+                    val resultText = when {
+                        resultLimit == 0 -> "Bloqueado: limite total de saída das ferramentas atingido."
+                        rawResult.length <= resultLimit -> rawResult
+                        resultLimit > TRUNCATION_NOTICE.length ->
+                            rawResult.take(resultLimit - TRUNCATION_NOTICE.length) + TRUNCATION_NOTICE
+                        else -> rawResult.take(resultLimit)
                     }
+                    totalToolResultChars += resultText.length
 
                     turnResults += resultText
                     allResults += resultText
@@ -264,7 +272,8 @@ class AgentEngine(
     fun stop() = cancel()
 
     private companion object {
-        const val MAX_TOOL_RESULT_CHARS = 24_000
+        const val MAX_TOOL_RESULT_CHARS = 10_000
+        const val MAX_TOTAL_TOOL_RESULT_CHARS = 64_000
         const val TRUNCATION_NOTICE = "\n[resultado truncado pelo limite de contexto do agente]"
         val MUTATING_TOOL_NAMES = setOf("write_file", "create_directory", "rename_file", "delete_file")
     }
