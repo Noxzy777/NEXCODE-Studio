@@ -1986,7 +1986,29 @@ class NexcodeViewModel(private val application: Application) : AndroidViewModel(
                     else append("O snapshot inicial não contém arquivos de texto elegíveis. Use list_files e read_file para investigar.")
                 }
 
-                val routing = WorkspaceToolRouting(repository)
+                val routing = WorkspaceToolRouting(
+                    repository = repository,
+                    beforeFileMutation = { path, documentId, operation ->
+                        val openTab = documentTabs.get(documentId)
+                        if (openTab?.isDirty == true) {
+                            throw IllegalStateException(
+                                "$path tem alterações não salvas no editor. Salve ou descarte essas alterações antes de permitir que o agente modifique o arquivo."
+                            )
+                        }
+                        if (openTab != null && operation != "write") {
+                            throw IllegalStateException(
+                                "$path está aberto no editor. Feche a aba antes de permitir que o agente renomeie ou exclua o arquivo."
+                            )
+                        }
+                    },
+                    afterFileWrite = { _, documentId, content, saved ->
+                        if (documentTabs.get(documentId) != null) {
+                            documentTabs.updateContent(documentId, content)
+                            documentTabs.markSaved(documentId, saved.lastModifiedMillis, saved.sizeBytes)
+                            syncTabsToState()
+                        }
+                    }
+                )
                 routing.initialize(snapshot.files.filter { it.path in workspaceContext.modifiablePaths })
                 currentCoroutineContext().ensureActive()
                 val engineInstance = AgentEngine(
