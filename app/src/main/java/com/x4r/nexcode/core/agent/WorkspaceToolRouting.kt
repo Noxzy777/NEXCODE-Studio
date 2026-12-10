@@ -14,7 +14,11 @@ import kotlinx.coroutines.withContext
  * Mutations require a known content hash and re-check the current document
  * immediately before writing, renaming, or deleting it.
  */
-class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
+class WorkspaceToolRouting(
+    private val repository: WorkspaceRepository,
+    private val beforeFileMutation: suspend (path: String, documentId: String, operation: String) -> Unit = { _, _, _ -> },
+    private val afterFileWrite: suspend (path: String, documentId: String, content: String, saved: WorkspaceEntry) -> Unit = { _, _, _, _ -> },
+) {
     private val pathToEntry = mutableMapOf<String, WorkspaceEntry>()
     private val documentIdToPath = mutableMapOf<String, String>()
     private val expectedShaByPath = mutableMapOf<String, String>()
@@ -132,6 +136,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
                 throw WorkspaceException("A gravação foi bloqueada porque o arquivo atual contém um possível segredo. Revise-o manualmente no editor.")
             }
 
+            beforeFileMutation(path, existing.documentId, "write")
             val saved = withContext(Dispatchers.IO) {
                 repository.writeTextFile(
                     documentId = existing.documentId,
@@ -144,6 +149,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
             }
             remember(path, saved)
             expectedShaByPath[path] = WorkspaceFileRules.sha256(content)
+            afterFileWrite(path, existing.documentId, content, saved)
             return
         }
 
@@ -173,6 +179,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
             }
             remember(path, saved)
             expectedShaByPath[path] = WorkspaceFileRules.sha256(content)
+            afterFileWrite(path, created.documentId, content, saved)
         } catch (error: Exception) {
             runCatching { repository.delete(created.documentId, expectedTreeUri = treeUri) }
             throw error
@@ -211,6 +218,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
             throw WorkspaceException("O arquivo $old foi alterado depois da última leitura. A renomeação foi bloqueada.")
         }
 
+        beforeFileMutation(old, oldEntry.documentId, "rename")
         val renamed = withContext(Dispatchers.IO) {
             repository.rename(
                 documentId = oldEntry.documentId,
@@ -246,6 +254,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
             throw WorkspaceException("O arquivo $path foi alterado depois da última leitura. A exclusão foi bloqueada.")
         }
 
+        beforeFileMutation(path, entry.documentId, "delete")
         withContext(Dispatchers.IO) {
             repository.delete(entry.documentId, expectedTreeUri = requireNotNull(workspaceTreeUri))
         }
