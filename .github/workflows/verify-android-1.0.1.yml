@@ -43,6 +43,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK licenses
+        run: sdkmanager --licenses < <(yes)
+
       - name: Install pinned Android SDK components
         run: |
           sdkmanager --install \
@@ -50,9 +53,6 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
-
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses >/dev/null
 
       - name: Verify Gradle wrapper
         run: |
