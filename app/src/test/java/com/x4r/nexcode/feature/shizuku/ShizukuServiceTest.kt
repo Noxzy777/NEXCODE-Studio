@@ -265,10 +265,7 @@ class ShizukuServiceTest {
         assertNotNull(result)
         assertFalse("identity probe must bypass command validation", result.contains("Blocked:"))
         assertFalse("identity probe must bypass the ordinary cwd requirement", result.contains("Working directory is required"))
-        assertTrue(
-            "probe should either run or reach the platform launcher: $result",
-            result.startsWith("exit=0") || result.contains("failed to launch")
-        )
+        assertTrue("probe should reach the command executor: $result", result.startsWith("exit="))
     }
 
     // ---- H-05: detached log root -------------------------------------------
