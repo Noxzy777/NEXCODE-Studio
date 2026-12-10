@@ -18,7 +18,7 @@ This folder contains product, engineering, and historical project documentation.
 - [MCP architecture](mcp-architecture-1.0.0.md)
 - [MCP setup with Codex](mcp-codex-setup-1.0.0.md)
 - [Design direction](design-direction-1.0.0.md)
-- [Design inspirations](DESIGN_INSPIRATIONS.md)
+- [Project inspirations and acknowledgements](../README.md#project-inspirations-and-acknowledgements)
 
 ## Verification
 

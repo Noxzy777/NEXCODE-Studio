@@ -76,6 +76,26 @@ NEXCODE is an Android project built with Kotlin, Jetpack Compose, Gradle, and a 
 
 Start with the [build guide](docs/BUILD_GUIDE.md). It lists the pinned toolchain versions and the commands used to compile, test, lint, and assemble the app. A successful Kotlin compile does not by itself mean the native build or device runtime has been verified.
 
+## Project inspirations and acknowledgements
+
+NEXCODE is an independent project shaped by ideas from established developer tools and coding-agent projects. These references influenced different parts of the product; they do not imply partnership, sponsorship, or endorsement.
+
+### AI coding agents and workflows
+- [Hermes Agent](https://github.com/NousResearch/hermes-agent) — a reference for tool-using agent workflows, task orchestration, and extensible agent capabilities.
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) — a reference for agent-assisted software development, repository context, and iterative code changes.
+- [OpenAI Codex](https://github.com/openai/codex) — a reference for coding-agent workflows and tool-assisted work across real projects.
+
+### Android terminal and technical foundation
+- [Termux](https://github.com/termux/termux-app) — a reference for terminal and Linux command-line workflows on Android, including the package ecosystem relevant to Pocket Linux.
+- [AndroidHarness](https://github.com/Sanuu7/AndroidHarness) — selected source components and implementation patterns were adapted for NEXCODE under the upstream MIT license. Attribution and license details are recorded in [Third-party notices](docs/THIRD_PARTY_NOTICES.md).
+
+### IDEs and code editors
+- [Visual Studio](https://visualstudio.microsoft.com/) — a reference for the full IDE model and integrated development tooling.
+- [Visual Studio Code](https://code.visualstudio.com/) — a reference for editor-centered workspaces, project exploration, integrated terminal workflows, and extensibility.
+- [Cursor](https://cursor.com/) — a reference for AI-assisted editing and contextual coding workflows.
+
+These projects influenced NEXCODE in different ways and to different degrees. Except for the explicitly identified AndroidHarness source adaptation, this acknowledgement does not claim that NEXCODE contains code from these projects. All product names and trademarks belong to their respective owners.
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
@@ -84,7 +104,6 @@ Start with the [build guide](docs/BUILD_GUIDE.md). It lists the pinned toolchain
 - [Security model](docs/SECURITY_MODEL.md)
 - [MCP architecture](docs/mcp-architecture-1.0.0.md)
 - [MCP setup with Codex](docs/mcp-codex-setup-1.0.0.md)
-- [Design inspirations and visual credits](docs/DESIGN_INSPIRATIONS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 - [Release history](CHANGELOG.md)
