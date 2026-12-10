@@ -636,20 +636,12 @@ fun NexcodeApp(viewModel: NexcodeViewModel) {
                     )
                     val safeArgumentsPreview = SecretRedactor.redact(approval.argumentsJson)
                     Text(
-                        safeArgumentsPreview.take(1400),
+                        safeArgumentsPreview,
                         color = NexcodePalette.TextPrimary,
                         fontSize = 11.sp,
                         lineHeight = 16.sp,
                         fontFamily = FontFamily.Monospace
                     )
-                    if (safeArgumentsPreview.length > 1400) {
-                        Text(
-                            "Prévia limitada a 1.400 caracteres. A operação completa ainda exige sua aprovação explícita.",
-                            color = NexcodePalette.Warning,
-                            fontSize = 10.sp,
-                            lineHeight = 14.sp
-                        )
-                    }
                     if (approval.isDestructive) {
                         Text(
                             "Esta ação pode modificar ou excluir conteúdo do workspace. Só será executada depois da sua aprovação.",
