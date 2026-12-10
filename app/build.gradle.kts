@@ -35,8 +35,8 @@ android {
         applicationId = "com.x4r.nexcode"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.0.0"
+        versionCode = 16
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // PTY native library (ported from AndroidHarness, docs/ANDROIDHARNESS-REUSE.md §5.1).
         // Requires the NDK; if the NDK is absent the build fails here rather
