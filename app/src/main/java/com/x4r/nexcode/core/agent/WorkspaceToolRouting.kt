@@ -11,18 +11,19 @@ import kotlinx.coroutines.withContext
 
 /**
  * Resolves relative agent paths only inside the currently selected SAF tree.
- * The root document ID and tree URI come from WorkspaceRepository; an empty
- * string is never treated as a valid SAF document ID.
+ * Mutations require a known content hash and re-check the current document
+ * immediately before writing, renaming, or deleting it.
  */
 class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
     private val pathToEntry = mutableMapOf<String, WorkspaceEntry>()
     private val documentIdToPath = mutableMapOf<String, String>()
+    private val expectedShaByPath = mutableMapOf<String, String>()
 
     private var rootDocumentId: String? = null
     private var rootCanCreateChildren: Boolean = false
     private var workspaceTreeUri: Uri? = null
 
-    suspend fun initialize() {
+    suspend fun initialize(initiallyModifiableFiles: List<AgentWorkspaceFileSnapshot> = emptyList()) {
         val summary = repository.currentWorkspace()
             ?: throw WorkspaceException("Nenhum workspace está selecionado.")
         clear()
@@ -38,6 +39,14 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
             )
         }
         rememberEntries("", entries)
+
+        initiallyModifiableFiles.forEach { file ->
+            if (WorkspaceFileRules.isSafeRelativePath(file.path) &&
+                !AgentWorkspaceContextBuilder.isSensitiveFile(file.path)
+            ) {
+                expectedShaByPath[file.path] = file.sha256
+            }
+        }
     }
 
     fun documentIdFor(relativePath: String): String? {
@@ -51,15 +60,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
         ensureInitialized()
         val path = relativePath?.takeIf { it.isNotBlank() }?.let(WorkspaceFileRules::normalizeRelativePath)
         if (path != null) ensurePathIsNotSensitive(path)
-
-        val parentId = if (path == null) {
-            requireNotNull(rootDocumentId)
-        } else {
-            val parent = pathToEntry[path]
-                ?: throw WorkspaceException("Caminho não encontrado no workspace: $path")
-            if (!parent.isDirectory) throw WorkspaceException("O caminho não é uma pasta: $path")
-            parent.documentId
-        }
+        val parentId = resolveDirectoryDocumentId(path.orEmpty())
         val entries = withContext(Dispatchers.IO) {
             repository.listChildren(
                 parentDocumentId = parentId,
@@ -67,6 +68,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
                 expectedTreeUri = requireNotNull(workspaceTreeUri),
             )
         }
+        clearDirectChildren(path.orEmpty())
         rememberEntries(path.orEmpty(), entries)
         return entries
     }
@@ -75,7 +77,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
         ensureInitialized()
         val path = WorkspaceFileRules.normalizeRelativePath(relativePath)
         ensurePathIsNotSensitive(path)
-        val entry = pathToEntry[path]
+        val entry = findEntry(path)
             ?: throw WorkspaceException("Arquivo não encontrado no workspace: $path")
         if (entry.isDirectory) throw WorkspaceException("O caminho aponta para uma pasta: $path")
         if (!WorkspaceFileRules.isEditableText(path, entry.mimeType)) {
@@ -90,6 +92,11 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
                 expectedTreeUri = requireNotNull(workspaceTreeUri),
             )
         }
+        val expected = expectedShaByPath[path]
+        if (expected != null && !expected.equals(opened.contentSha256, ignoreCase = true)) {
+            throw WorkspaceException("O arquivo $path mudou desde que o agente recebeu o contexto. Reinicie a tarefa para evitar usar uma versão antiga.")
+        }
+        expectedShaByPath[path] = opened.contentSha256
         return SecretRedactor.redact(opened.content)
     }
 
@@ -100,19 +107,31 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
         require(content.toByteArray(Charsets.UTF_8).size <= MAX_AGENT_FILE_BYTES) {
             "O conteúdo excede o limite de arquivo do agente."
         }
-        val treeUri = requireNotNull(workspaceTreeUri)
-        val existing = pathToEntry[path]
+        if (SecretRedactor.redact(content) != content) {
+            throw WorkspaceException("A gravação foi bloqueada porque o conteúdo contém um possível segredo. Não envie chaves ou credenciais ao workspace pelo agente.")
+        }
 
+        val treeUri = requireNotNull(workspaceTreeUri)
+        val existing = findEntry(path)
         if (existing != null) {
             if (existing.isDirectory) throw WorkspaceException("Não é possível gravar texto em uma pasta.")
             if (!WorkspaceFileRules.isEditableText(path, existing.mimeType)) {
                 throw WorkspaceException("Este tipo de arquivo não está habilitado para edição pelo agente.")
             }
             if (!existing.canWrite) throw WorkspaceException("O provedor marcou este arquivo como somente leitura.")
+            val expected = expectedShaByPath[path]
+                ?: throw WorkspaceException("Leia o arquivo com read_file antes de editá-lo. Isso cria uma referência para detectar alterações externas.")
 
             val snapshot = withContext(Dispatchers.IO) {
-                repository.readTextFile(existing.documentId, MAX_AGENT_FILE_BYTES, treeUri)
+                repository.readTextFile(existing.documentId, MAX_AGENT_FILE_BYTES.toInt(), treeUri)
             }
+            if (!expected.equals(snapshot.contentSha256, ignoreCase = true)) {
+                throw WorkspaceException("O arquivo $path foi alterado depois da última leitura do agente. A gravação foi bloqueada para preservar as mudanças externas.")
+            }
+            if (SecretRedactor.redact(snapshot.content) != snapshot.content) {
+                throw WorkspaceException("A gravação foi bloqueada porque o arquivo atual contém um possível segredo. Revise-o manualmente no editor.")
+            }
+
             val saved = withContext(Dispatchers.IO) {
                 repository.writeTextFile(
                     documentId = existing.documentId,
@@ -124,11 +143,12 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
                 )
             }
             remember(path, saved)
+            expectedShaByPath[path] = WorkspaceFileRules.sha256(content)
             return
         }
 
         val parentPath = path.substringBeforeLast('/', "")
-        val parentId = resolveParentDocumentId(parentPath)
+        val parentId = resolveDirectoryDocumentId(parentPath)
         val parentCanCreate = if (parentPath.isBlank()) rootCanCreateChildren
             else pathToEntry[parentPath]?.canCreateChildren == true
         if (!parentCanCreate) throw WorkspaceException("A pasta de destino não permite criar arquivos.")
@@ -139,7 +159,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
         }
         try {
             val emptySnapshot = withContext(Dispatchers.IO) {
-                repository.readTextFile(created.documentId, MAX_AGENT_FILE_BYTES, treeUri)
+                repository.readTextFile(created.documentId, MAX_AGENT_FILE_BYTES.toInt(), treeUri)
             }
             val saved = withContext(Dispatchers.IO) {
                 repository.writeTextFile(
@@ -152,8 +172,8 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
                 )
             }
             remember(path, saved)
+            expectedShaByPath[path] = WorkspaceFileRules.sha256(content)
         } catch (error: Exception) {
-            // Do not leave a half-created file behind when its initial write fails.
             runCatching { repository.delete(created.documentId, expectedTreeUri = treeUri) }
             throw error
         }
@@ -161,7 +181,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
 
     suspend fun createFile(relativePath: String, content: String) {
         val path = WorkspaceFileRules.normalizeRelativePath(relativePath)
-        if (pathToEntry.containsKey(path)) throw WorkspaceException("Arquivo já existe: $path")
+        if (findEntry(path) != null) throw WorkspaceException("Arquivo já existe: $path")
         writeFile(path, content)
     }
 
@@ -172,7 +192,7 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
         ensurePathIsNotSensitive(old)
         ensurePathIsNotSensitive(new)
 
-        val oldEntry = pathToEntry[old]
+        val oldEntry = findEntry(old)
             ?: throw WorkspaceException("Arquivo não encontrado: $old")
         if (oldEntry.isDirectory) throw WorkspaceException("A ferramenta rename_file não renomeia pastas.")
         if (!oldEntry.canRename) throw WorkspaceException("O provedor não permite renomear este arquivo.")
@@ -182,34 +202,56 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
         if (oldParent != newParent) {
             throw WorkspaceException("Mover arquivos entre pastas não é suportado nesta versão; renomeie dentro da mesma pasta.")
         }
-        val parentId = resolveParentDocumentId(oldParent)
+        val expected = expectedShaByPath[old]
+            ?: throw WorkspaceException("Leia o arquivo com read_file antes de renomeá-lo.")
+        val snapshot = withContext(Dispatchers.IO) {
+            repository.readTextFile(oldEntry.documentId, MAX_AGENT_FILE_BYTES.toInt(), requireNotNull(workspaceTreeUri))
+        }
+        if (!expected.equals(snapshot.contentSha256, ignoreCase = true)) {
+            throw WorkspaceException("O arquivo $old foi alterado depois da última leitura. A renomeação foi bloqueada.")
+        }
+
         val renamed = withContext(Dispatchers.IO) {
             repository.rename(
                 documentId = oldEntry.documentId,
-                parentDocumentId = parentId,
+                parentDocumentId = resolveDirectoryDocumentId(oldParent),
                 rawNewName = new.substringAfterLast('/'),
                 expectedTreeUri = requireNotNull(workspaceTreeUri),
             )
         }
         pathToEntry.remove(old)
         documentIdToPath.remove(oldEntry.documentId)
+        expectedShaByPath.remove(old)
         remember(new, renamed)
+        expectedShaByPath[new] = snapshot.contentSha256
     }
 
     suspend fun deleteFile(relativePath: String) {
         ensureInitialized()
         val path = WorkspaceFileRules.normalizeRelativePath(relativePath)
         ensurePathIsNotSensitive(path)
-        val entry = pathToEntry[path]
+        val entry = findEntry(path)
             ?: throw WorkspaceException("Arquivo não encontrado: $path")
         if (entry.isDirectory) throw WorkspaceException("A ferramenta delete_file só pode excluir arquivos, não pastas.")
         if (!entry.canDelete) throw WorkspaceException("O provedor não permite excluir este arquivo.")
+        if (!WorkspaceFileRules.isEditableText(path, entry.mimeType)) {
+            throw WorkspaceException("A exclusão pelo agente só está habilitada para arquivos de texto.")
+        }
+        val expected = expectedShaByPath[path]
+            ?: throw WorkspaceException("Leia o arquivo com read_file antes de excluí-lo.")
+        val snapshot = withContext(Dispatchers.IO) {
+            repository.readTextFile(entry.documentId, MAX_AGENT_FILE_BYTES.toInt(), requireNotNull(workspaceTreeUri))
+        }
+        if (!expected.equals(snapshot.contentSha256, ignoreCase = true)) {
+            throw WorkspaceException("O arquivo $path foi alterado depois da última leitura. A exclusão foi bloqueada.")
+        }
 
         withContext(Dispatchers.IO) {
             repository.delete(entry.documentId, expectedTreeUri = requireNotNull(workspaceTreeUri))
         }
         pathToEntry.remove(path)
         documentIdToPath.remove(entry.documentId)
+        expectedShaByPath.remove(path)
     }
 
     fun isEditableText(name: String, mimeType: String?): Boolean =
@@ -218,9 +260,42 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
     fun clear() {
         pathToEntry.clear()
         documentIdToPath.clear()
+        expectedShaByPath.clear()
         rootDocumentId = null
         rootCanCreateChildren = false
         workspaceTreeUri = null
+    }
+
+    private suspend fun findEntry(path: String): WorkspaceEntry? {
+        val parentPath = path.substringBeforeLast('/', "")
+        val filename = path.substringAfterLast('/')
+        val entries = listFiles(parentPath.ifBlank { null })
+        return entries.firstOrNull { it.name == filename }
+    }
+
+    private suspend fun resolveDirectoryDocumentId(path: String): String {
+        ensureInitialized()
+        if (path.isBlank()) return requireNotNull(rootDocumentId)
+
+        var parentId = requireNotNull(rootDocumentId)
+        var currentPath = ""
+        for (segment in path.split('/')) {
+            val children = withContext(Dispatchers.IO) {
+                repository.listChildren(
+                    parentDocumentId = parentId,
+                    maxEntries = MAX_DIRECTORY_ENTRIES,
+                    expectedTreeUri = requireNotNull(workspaceTreeUri),
+                )
+            }
+            clearDirectChildren(currentPath)
+            rememberEntries(currentPath, children)
+            val directory = children.firstOrNull { it.name == segment }
+                ?: throw WorkspaceException("Diretório não encontrado: $path")
+            if (!directory.isDirectory) throw WorkspaceException("O caminho pai não é uma pasta: $currentPath/$segment")
+            currentPath = if (currentPath.isBlank()) segment else "$currentPath/$segment"
+            parentId = directory.documentId
+        }
+        return parentId
     }
 
     private fun rememberEntries(parentPath: String, entries: List<WorkspaceEntry>) {
@@ -235,12 +310,14 @@ class WorkspaceToolRouting(private val repository: WorkspaceRepository) {
         documentIdToPath[entry.documentId] = path
     }
 
-    private fun resolveParentDocumentId(parentPath: String): String {
-        if (parentPath.isBlank()) return requireNotNull(rootDocumentId)
-        val parent = pathToEntry[parentPath]
-            ?: throw WorkspaceException("Diretório pai não encontrado: $parentPath")
-        if (!parent.isDirectory) throw WorkspaceException("O destino não é uma pasta: $parentPath")
-        return parent.documentId
+    private fun clearDirectChildren(parentPath: String) {
+        val direct = pathToEntry.keys.filter { path ->
+            path.substringBeforeLast('/', "") == parentPath &&
+                path.count { it == '/' } == if (parentPath.isBlank()) 0 else parentPath.count { it == '/' } + 1
+        }
+        direct.forEach { path ->
+            pathToEntry.remove(path)?.let { entry -> documentIdToPath.remove(entry.documentId) }
+        }
     }
 
     private fun ensureInitialized() {
