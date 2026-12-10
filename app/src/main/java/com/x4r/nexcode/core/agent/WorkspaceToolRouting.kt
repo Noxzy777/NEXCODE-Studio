@@ -336,9 +336,11 @@ class WorkspaceToolRouting(
     }
 
     private fun ensurePathIsNotSensitive(path: String) {
-        val blockedDirectory = path.lowercase().split('/').any { it in SENSITIVE_DIRECTORIES }
+        val blockedDirectory = path.lowercase().split('/').any {
+            it in SENSITIVE_DIRECTORIES || AgentWorkspaceContextBuilder.isExcludedDirectory(it)
+        }
         if (blockedDirectory || AgentWorkspaceContextBuilder.isSensitiveFile(path)) {
-            throw WorkspaceException("O acesso do agente a arquivos de credenciais ou material sensível está bloqueado.")
+            throw WorkspaceException("O acesso do agente a diretórios excluídos, credenciais ou material sensível está bloqueado.")
         }
     }
 
