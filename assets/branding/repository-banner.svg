@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+<title id="title">NEXCODE Studio — Code. Build. Run.</title>
+<desc id="desc">Dark developer workspace banner with a terminal-inspired frame, muted sage details and emerald cursor.</desc>
+<defs>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FAF8A"/><stop offset="1" stop-color="#27CB8E"/></linearGradient>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#252B30" stroke-width="1"/></pattern>
+</defs>
+<rect width="1600" height="520" rx="28" fill="#0F1115"/>
+<rect width="1600" height="520" rx="28" fill="url(#grid)" opacity=".42"/>
+<path d="M1060 0h540v520h-780z" fill="#14191B" opacity=".58"/>
+<g fill="none" stroke="url(#edge)" opacity=".5"><path d="M1120 70h340v1H1120z"/><path d="M1200 450h260"/><circle cx="1440" cy="105" r="4"/><circle cx="1490" cy="155" r="2"/><path d="M1115 70l-36 36v82l-54 54v84"/></g>
+<g transform="translate(115 118)">
+  <rect width="500" height="284" rx="16" fill="#11161A" stroke="#36433B" stroke-width="2"/>
+  <path d="M0 48h500" stroke="#303A36" stroke-width="2"/>
+  <circle cx="28" cy="24" r="6" fill="#8FAF8A"/><circle cx="52" cy="24" r="6" fill="#5E7162"/><circle cx="76" cy="24" r="6" fill="#39473D"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24">
+    <text x="34" y="105" fill="#8FAF8A">nexcode@android</text><text x="270" y="105" fill="#929A94">:~$</text>
+    <text x="34" y="153" fill="#E7EAE7">./gradlew assembleDebug</text>
+    <text x="34" y="201" fill="#929A94">BUILD SUCCESSFUL</text>
+    <rect x="34" y="232" width="12" height="28" rx="2" fill="#27CB8E"/>
+  </g>
+</g>
+<g font-family="Inter, Segoe UI, Arial, sans-serif">
+  <text x="690" y="198" fill="#E7EAE7" font-size="76" font-weight="700" letter-spacing="-2">NEXCODE Studio</text>
+  <text x="695" y="260" fill="#8FAF8A" font-size="27" font-weight="600" letter-spacing="5">CODE  ·  BUILD  ·  RUN</text>
+  <text x="695" y="322" fill="#929A94" font-size="23">A focused Android development workspace.</text>
+  <text x="695" y="368" fill="#59635E" font-size="17" letter-spacing="3">DEVELOPMENT SOURCE SNAPSHOT  ·  VERSION 1.0.0</text>
+</g>
+</svg>
