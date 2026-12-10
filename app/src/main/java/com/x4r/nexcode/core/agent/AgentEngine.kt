@@ -44,6 +44,7 @@ class AgentEngine(
 ) {
     private val state = AtomicReference(AgentEngineState.IDLE)
     private val running = AtomicBoolean(false)
+    private val cancellationRequested = AtomicBoolean(false)
 
     @Volatile
     private var runJob: Job? = null
@@ -87,6 +88,7 @@ class AgentEngine(
      * children of the caller's structured coroutine.
      */
     fun cancel() {
+        cancellationRequested.set(true)
         state.set(AgentEngineState.CANCELLED)
         runJob?.cancel(CancellationException("Execução do agente cancelada pelo usuário."))
     }
@@ -100,8 +102,12 @@ class AgentEngine(
             )
         }
 
+        cancellationRequested.set(false)
         val callerJob = currentCoroutineContext()[Job]
         runJob = callerJob
+        if (cancellationRequested.get()) {
+            callerJob?.cancel(CancellationException("Execução do agente cancelada pelo usuário."))
+        }
         state.set(AgentEngineState.RUNNING)
 
         return try {
