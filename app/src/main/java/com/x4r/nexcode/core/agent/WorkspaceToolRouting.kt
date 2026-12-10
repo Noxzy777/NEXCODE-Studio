@@ -186,6 +186,28 @@ class WorkspaceToolRouting(
         }
     }
 
+    suspend fun createDirectory(relativePath: String) {
+        ensureInitialized()
+        val path = WorkspaceFileRules.normalizeRelativePath(relativePath)
+        ensurePathIsNotSensitive(path)
+        if (findEntry(path) != null) throw WorkspaceException("Diretório ou arquivo já existe: $path")
+
+        val parentPath = path.substringBeforeLast('/', "")
+        val parentId = resolveDirectoryDocumentId(parentPath)
+        val parentCanCreate = if (parentPath.isBlank()) rootCanCreateChildren
+            else pathToEntry[parentPath]?.canCreateChildren == true
+        if (!parentCanCreate) throw WorkspaceException("A pasta de destino não permite criar diretórios.")
+
+        val created = withContext(Dispatchers.IO) {
+            repository.createDirectory(
+                parentDocumentId = parentId,
+                rawName = path.substringAfterLast('/'),
+                expectedTreeUri = requireNotNull(workspaceTreeUri),
+            )
+        }
+        remember(path, created)
+    }
+
     suspend fun createFile(relativePath: String, content: String) {
         val path = WorkspaceFileRules.normalizeRelativePath(relativePath)
         if (findEntry(path) != null) throw WorkspaceException("Arquivo já existe: $path")
