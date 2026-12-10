@@ -1,6 +1,7 @@
 name: Verify NEXCODE 1.0.1
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - nexcodex/1.0.1-agent-foundation
