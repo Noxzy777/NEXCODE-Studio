@@ -21,7 +21,7 @@ The goal is to make Android a more useful place to inspect and edit code, unders
 - [NEXCODE-1.0.0-DEBUG.apk](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/NEXCODE-1.0.0-DEBUG.apk)
 - [Source code (ZIP)](https://github.com/Noxzy777/NEXCODE-Studio/archive/refs/tags/v1.0.0.zip)
 - [Source code (tar.gz)](https://github.com/Noxzy777/NEXCODE-Studio/archive/refs/tags/v1.0.0.tar.gz)
-- [SHA256SUMS.txt](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/SHA256SUMS.txt)
+- [SHA256SUMS.txt](https://github.com/Noxzy777/NEXCODE-Studio/blob/main/SHA256SUMS.txt)
 - [GitHub Release page](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0)
 - [Design inspirations and visual credits](docs/DESIGN_INSPIRATIONS.md)
 

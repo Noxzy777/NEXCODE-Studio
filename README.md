@@ -59,7 +59,7 @@ The first public release is available on GitHub:
 - **[Download the DEBUG APK](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/NEXCODE-1.0.0-DEBUG.apk)** — for testing; not a production-signed build.
 - [Source code (ZIP)](https://github.com/Noxzy777/NEXCODE-Studio/archive/refs/tags/v1.0.0.zip)
 - [Source code (tar.gz)](https://github.com/Noxzy777/NEXCODE-Studio/archive/refs/tags/v1.0.0.tar.gz)
-- [SHA-256 checksums](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/SHA256SUMS.txt)
+- [SHA-256 checksums](https://github.com/Noxzy777/NEXCODE-Studio/blob/main/SHA256SUMS.txt)
 - [Release notes and all assets](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0)
 
 The APK identifies itself as package `com.x4r.nexcode`, version `1.0.0` (versionCode `15`). A production-signed APK is not available yet.
