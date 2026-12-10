@@ -85,6 +85,29 @@ class AgentEngineTest {
     }
 
     @Test
+    fun `mutating tool name cannot bypass approval registry flag`() = kotlinx.coroutines.runBlocking {
+        val call = AiToolCall("call_write_unapproved", "write_file", """{"path":"notes.txt","content":"unsafe"}""")
+        val provider = QueueProvider(
+            AiToolTurnResponse("", listOf(call), "tool_calls"),
+            AiToolTurnResponse("A operação foi recusada.", emptyList(), "stop")
+        )
+        var executions = 0
+        val engine = AgentEngine(
+            provider,
+            registry(toolName = "write_file", requiresApproval = false) {
+                executions++
+                ToolResult.Ok("gravado")
+            }
+        )
+
+        val result = engine.run("Atualize notes.txt", "")
+
+        assertEquals(AgentEngineState.COMPLETED, result.state)
+        assertEquals(0, executions)
+        assertTrue(result.toolResults.single().contains("não aprovada"))
+    }
+
+    @Test
     fun `cancel stops the coroutine waiting on the provider`() = kotlinx.coroutines.runBlocking {
         val started = CompletableDeferred<Unit>()
         val neverReleased = CompletableDeferred<Unit>()
