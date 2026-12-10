@@ -84,6 +84,7 @@ Start with the [build guide](docs/BUILD_GUIDE.md). It lists the pinned toolchain
 - [Security model](docs/SECURITY_MODEL.md)
 - [MCP architecture](docs/mcp-architecture-1.0.0.md)
 - [MCP setup with Codex](docs/mcp-codex-setup-1.0.0.md)
+- [Design inspirations and visual credits](docs/DESIGN_INSPIRATIONS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 - [Release history](CHANGELOG.md)
