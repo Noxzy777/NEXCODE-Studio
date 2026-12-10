@@ -231,7 +231,9 @@ class AgentEngine(
         val registration = registry.find(call.name)
             ?: return "Erro: ferramenta '${call.name}' não está registrada."
 
-        if (registration.requiresApproval) {
+        val requiresExplicitApproval = registration.requiresApproval ||
+            call.name in MUTATING_TOOL_NAMES
+        if (requiresExplicitApproval) {
             state.set(AgentEngineState.WAITING_APPROVAL)
             val approval = onApprovalRequest?.invoke(
                 AgentApprovalRequest(
@@ -239,7 +241,7 @@ class AgentEngine(
                     toolName = registration.name,
                     argumentsJson = call.argumentsJson,
                     requiresApproval = true,
-                    isDestructive = registration.isDestructive,
+                    isDestructive = registration.isDestructive || call.name in MUTATING_TOOL_NAMES,
                 )
             ) ?: false
 
@@ -264,5 +266,6 @@ class AgentEngine(
     private companion object {
         const val MAX_TOOL_RESULT_CHARS = 24_000
         const val TRUNCATION_NOTICE = "\n[resultado truncado pelo limite de contexto do agente]"
+        val MUTATING_TOOL_NAMES = setOf("write_file", "create_directory", "rename_file", "delete_file")
     }
 }
