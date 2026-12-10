@@ -27,9 +27,19 @@ class WorkspaceToolRouting(
     private var rootCanCreateChildren: Boolean = false
     private var workspaceTreeUri: Uri? = null
 
-    suspend fun initialize(initiallyModifiableFiles: List<AgentWorkspaceFileSnapshot> = emptyList()) {
+    suspend fun initialize(
+        expectedTreeUri: Uri? = null,
+        expectedRootDocumentId: String? = null,
+        initiallyModifiableFiles: List<AgentWorkspaceFileSnapshot> = emptyList()
+    ) {
         val summary = repository.currentWorkspace()
             ?: throw WorkspaceException("Nenhum workspace está selecionado.")
+        if (expectedTreeUri != null && summary.treeUri != expectedTreeUri) {
+            throw WorkspaceException("O workspace selecionado mudou antes da inicialização das ferramentas do agente.")
+        }
+        if (expectedRootDocumentId != null && summary.rootDocumentId != expectedRootDocumentId) {
+            throw WorkspaceException("A pasta raiz mudou antes da inicialização das ferramentas do agente.")
+        }
         clear()
         rootDocumentId = summary.rootDocumentId
         rootCanCreateChildren = summary.canCreateChildren
