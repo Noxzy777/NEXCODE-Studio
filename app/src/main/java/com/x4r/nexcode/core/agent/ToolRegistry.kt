@@ -84,6 +84,29 @@ fun workspaceToolRegistry(
         },
     )
 
+    tools["create_directory"] = ToolRegistration(
+        name = "create_directory",
+        description = "Cria um diretório dentro do workspace selecionado. Requer aprovação explícita.",
+        parametersJson = """{"type":"object","properties":{"path":{"type":"string","description":"Caminho relativo do novo diretório"}},"required":["path"]}""",
+        requiresApproval = true,
+        isDestructive = true,
+        execute = { args ->
+            val path = parsePathArg(args)
+            if (path.isNullOrBlank()) {
+                ToolResult.Error("Parâmetro 'path' é obrigatório.")
+            } else {
+                try {
+                    workspace.createDirectory(path)
+                    ToolResult.Ok("Diretório criado: $path")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    ToolResult.Error("Não foi possível criar o diretório: ${e.message}")
+                }
+            }
+        },
+    )
+
     tools["write_file"] = ToolRegistration(
         name = "write_file",
         description = "Cria ou sobrescreve um arquivo de texto no workspace.",
