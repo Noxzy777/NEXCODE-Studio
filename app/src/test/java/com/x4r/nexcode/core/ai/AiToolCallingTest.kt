@@ -52,6 +52,21 @@ class AiToolCallingTest {
         assertEquals("user", body.getJSONArray("messages").getJSONObject(3).getString("role"))
     }
 
+    @Test fun `empty follow-up prompt does not add a duplicate user turn`() {
+        val body = OpenAiToolProtocol.buildRequestBody(
+            model = "example-model",
+            request = AiRequest(prompt = "", systemInstruction = "Use tools carefully."),
+            tools = listOf(readFile),
+            history = listOf(AiToolMessage(role = "user", content = "Inspect the project"))
+        )
+
+        val messages = body.getJSONArray("messages")
+        assertEquals(2, messages.length())
+        assertEquals("system", messages.getJSONObject(0).getString("role"))
+        assertEquals("user", messages.getJSONObject(1).getString("role"))
+        assertEquals("Inspect the project", messages.getJSONObject(1).getString("content"))
+    }
+
     @Test fun `parser extracts assistant text and a valid tool call`() {
         val raw = """
             {
