@@ -35,7 +35,7 @@ import java.net.URL
 class HttpAiProvider(
     private val config: ProviderConfig,
     private val apiKey: String? = null
-) : StreamingAiProvider {
+) : StreamingAiProvider, ToolCallingAiProvider {
 
     override val id: String get() = config.id
     override val displayName: String get() = config.displayName
@@ -82,6 +82,67 @@ class HttpAiProvider(
             throw IllegalStateException(
                 "A resposta do provedor excedeu o tempo máximo de ${MAX_STREAM_TOTAL_MS / 1000} segundos e foi interrompida."
             )
+        }
+    }
+
+    /**
+     * Non-streaming native function-call turn for OpenAI Chat Completions
+     * compatible endpoints. This method does not execute returned calls;
+     * the agent host must validate names/arguments, apply permission checks,
+     * execute one tool, and append its result to the conversation history.
+     *
+     * Anthropic's native tool-use content blocks and Ollama's native /api/chat
+     * shape are not wired in this release. Ollama is supported here only when
+     * configured through its OpenAI-compatible /v1 endpoint.
+     */
+    override val supportsToolCalling: Boolean
+        get() = config.kind == ProviderKind.OPENAI ||
+            config.kind == ProviderKind.OPENAI_COMPATIBLE ||
+            (config.kind == ProviderKind.OLLAMA && config.baseUrl.trimEnd('/').endsWith("/v1"))
+
+    override suspend fun generateToolTurn(
+        request: AiRequest,
+        tools: List<AiToolDefinition>,
+        history: List<AiToolMessage>
+    ): AiToolTurnResponse = withContext(Dispatchers.IO) {
+        config.validate()?.let { throw IllegalArgumentException(it) }
+        check(supportsToolCalling) {
+            "Chamadas nativas de ferramentas ainda não estão disponíveis para " + config.displayName +
+                ". Use OpenAI, OpenAI-compatível ou Ollama pelo endpoint /v1."
+        }
+        if (config.kind != ProviderKind.OLLAMA && apiKey.isNullOrBlank()) {
+            throw IllegalStateException("A chave de API deste provedor não está disponível no armazenamento seguro.")
+        }
+        require(tools.isNotEmpty()) { "Nenhuma ferramenta foi registrada para o agente." }
+
+        val body = OpenAiToolProtocol.buildRequestBody(config.model, request, tools, history)
+        val connection = openConnection(config.baseUrl.trimEnd('/') + "/chat/completions")
+        try {
+            connection.setRequestProperty("Accept", "application/json")
+            if (apiKey != null) connection.setRequestProperty("Authorization", "Bearer $apiKey")
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            currentCoroutineContext().ensureActive()
+            val status = connection.responseCode
+            if (status !in 200..299) {
+                val detail = readErrorBody(connection)?.let { " " + SecretRedactor.redact(it) }.orEmpty()
+                throw IllegalStateException("HTTP $status do provedor " + config.displayName + "." + detail)
+            }
+            val response = StringBuilder()
+            connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                val buffer = CharArray(4_096)
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val count = reader.read(buffer)
+                    if (count < 0) break
+                    if (response.length + count > MAX_TOOL_RESPONSE_CHARS) {
+                        throw IllegalStateException("A resposta de chamadas de ferramentas excedeu o limite permitido e foi interrompida.")
+                    }
+                    response.append(buffer, 0, count)
+                }
+            }
+            OpenAiToolProtocol.parseResponse(SecretRedactor.redact(response.toString()))
+        } finally {
+            connection.disconnect()
         }
     }
 
@@ -255,6 +316,7 @@ class HttpAiProvider(
          * stalled read can still delay the timeout by up to one readTimeout.
          */
         const val MAX_RESPONSE_CHARS = 200_000
+        const val MAX_TOOL_RESPONSE_CHARS = 200_000
         const val MAX_STREAM_TOTAL_MS = 600_000L
     }
 }
