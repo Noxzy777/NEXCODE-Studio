@@ -1,3 +1,5 @@
+> **Historical integration research:** this investigation records the AndroidHarness reuse study from the early NEXCODE development period. Its descriptions of the then-current NEXCODE feature set are historical, not a statement of the 1.0.0 implementation. Current dependency and license information is maintained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 # AndroidHarness 4.1 — Investigação de Reuso para o NEXCODE Studio
 
 > **Escopo:** somente investigação + documentação. Nenhum arquivo `.kt`/`.kts`/XML do
