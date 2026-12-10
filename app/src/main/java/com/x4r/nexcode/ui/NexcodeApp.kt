@@ -102,6 +102,7 @@ import com.x4r.nexcode.ui.state.NexcodeUiState
 import com.x4r.nexcode.ui.state.NexcodeViewModel
 import com.x4r.nexcode.ui.state.PendingFileDecision
 import com.x4r.nexcode.ui.theme.NexcodePalette
+import com.x4r.nexcode.core.tools.SecretRedactor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -569,7 +570,7 @@ fun NexcodeApp(viewModel: NexcodeViewModel) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "O agente analisa o arquivo aberto, propõe diffs e só aplica o que você aprovar. Sem provedor configurado, ele não executa nada.",
+                        "O agente pode consultar arquivos do workspace e propor alterações. Provedores compatíveis podem executar ferramentas; toda gravação, renomeação ou exclusão exige sua aprovação. Os demais provedores continuam usando propostas de diff revisáveis.",
                         color = NexcodePalette.TextSecondary,
                         fontSize = 12.sp,
                         lineHeight = 18.sp
@@ -602,6 +603,64 @@ fun NexcodeApp(viewModel: NexcodeViewModel) {
                 ) { Text("Iniciar", color = NexcodePalette.Accent) }
             },
             dismissButton = { TextButton(onClick = { showAgentDialog = false }) { Text("Cancelar") } }
+        )
+    }
+
+    state.pendingAgentApproval?.let { approval ->
+        AlertDialog(
+            onDismissRequest = { viewModel.resolveAgentToolApproval(false) },
+            containerColor = NexcodePalette.Surface,
+            shape = RoundedCornerShape(0.dp),
+            title = {
+                Text(
+                    if (approval.isDestructive) "Aprovar alteração no workspace?" else "Aprovação do agente",
+                    color = NexcodePalette.TextPrimary
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "Ferramenta: ${approval.toolName}",
+                        color = NexcodePalette.Accent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        "O agente solicitou esta operação. Confira os argumentos antes de autorizar.",
+                        color = NexcodePalette.TextSecondary,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp
+                    )
+                    Text(
+                        SecretRedactor.redact(approval.argumentsJson).take(1400),
+                        color = NexcodePalette.TextPrimary,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = FontFamily.Monospace
+                    )
+                    if (approval.isDestructive) {
+                        Text(
+                            "Esta ação pode modificar ou excluir conteúdo do workspace. Só será executada depois da sua aprovação.",
+                            color = NexcodePalette.Warning,
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.resolveAgentToolApproval(true) }) {
+                    Text("Aprovar e executar", color = NexcodePalette.Accent)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.resolveAgentToolApproval(false) }) {
+                    Text("Recusar", color = NexcodePalette.Error)
+                }
+            }
         )
     }
 
