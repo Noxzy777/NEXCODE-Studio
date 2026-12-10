@@ -1,28 +1,46 @@
-# NEXCODE Studio 1.0.0 — Release notes
+# NEXCODE Studio 1.0.0
 
-**Status: development snapshot. No production release is published by this document.**
+**The first public release · December 10, 2026**
 
-## Highlights
+NEXCODE Studio is a native Android workspace for developers who want to work with project files directly on a phone. The 1.0.0 release brings together a project explorer, code editor, terminal tools, optional AI assistance, MCP connectivity, and Android-focused utilities.
 
-- AI Control Center with provider management, model/context settings, capability status, effort settings, and an honest skills/plugins inventory.
-- MCP Streamable HTTP client and opt-in loopback MCP server.
-- Workspace and editor refinements, terminal integration, project analysis, and the NEXCODE V2 visual direction.
-- The embedded MCP server exposes workspace read operations and `propose_diff`; proposed changes are not applied automatically.
+The goal is to make Android a more useful place to inspect and edit code, understand a project, and carry out development tasks when a desktop is not available. NEXCODE is still early in that direction; this release is a starting point, not a claim that every workflow is complete.
 
-## Build and validation status
+## What is in this release
 
-The source snapshot records `versionName=1.0.0` and `versionCode=15`. The accompanying validation report records the test, lint, and debug-build results reported by the development process. See [docs/validation-1.0.0.md](docs/validation-1.0.0.md) for exact details.
+- **Workspace:** open and manage project folders through Android's Storage Access Framework.
+- **Editor:** multi-file tabs, syntax highlighting, search and replace, undo/redo, autocomplete, and diagnostics.
+- **AI Control Center:** configure supported providers, adjust context settings, test connections, and review provider availability.
+- **Code assistance:** project context, RepoMap, proposed diffs, approval steps, and checkpoints.
+- **Terminal:** native PTY support when available, with a labeled shell fallback.
+- **Linux and Android tools:** Pocket Linux / PRoot integration, Android Build Engine components, Shizuku integration, and APK Inspector.
+- **MCP:** Streamable HTTP client and an optional local loopback server.
 
-The available APK is a **debug APK**. There is no production signing key or production-signed APK in this package. Physical-device validation remains pending.
+## Downloads
 
-## Important limitations
+- [NEXCODE-1.0.0-DEBUG.apk](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/NEXCODE-1.0.0-DEBUG.apk)
+- [Source code ZIP](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/nexcode-1.0.0-source.zip)
+- [SHA256SUMS.txt](https://github.com/Noxzy777/NEXCODE-Studio/releases/download/v1.0.0/SHA256SUMS.txt)
+- [GitHub Release page](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0)
 
-- MCP stdio server launching is not enabled in this build; the client reports it as unsupported.
-- The embedded MCP server is loopback-only and requires explicit opt-in.
-- `propose_diff` validates a diff but does not apply it.
-- Shell policy checks are best-effort, not a shell parser or sandbox.
-- Pocket Linux/PRoot is not a security boundary.
-- Building untrusted projects executes their build scripts.
-- AI prompts and selected workspace context may be sent to the provider selected by the user.
+## Before installing
 
-See [SECURITY.md](SECURITY.md), [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md), and [CHANGELOG.md](CHANGELOG.md).
+The APK is a **DEBUG build** intended for testing. It is not a production-signed distribution. The package is `com.x4r.nexcode`, versionName `1.0.0`, versionCode `15`.
+
+Not every feature has been verified on a physical device. The Android build environment used for the latest validation attempt could not complete native APK assembly on ARM64, and three unit tests failed while three were skipped. The already-built DEBUG APK was found separately, validated, and attached to this release. See [the technical verification report](docs/validation-1.0.0.md) for the details.
+
+## Known limitations
+
+- MCP stdio server launching is not available in this release.
+- The embedded MCP server is opt-in and loopback-only.
+- The MCP `propose_diff` operation validates a proposed diff; it does not apply it automatically.
+- ShellPolicy is a best-effort command preflight, not a shell parser or operating-system sandbox.
+- PRoot is a userspace compatibility layer, not a security boundary.
+- Building an untrusted project executes that project's build scripts.
+- AI prompts and the workspace context selected for a request are sent to the configured provider.
+
+## What comes next
+
+The next work is focused on reliability before adding more surface area: fixing the failing tests, making the native build toolchain work in the supported environments, validating the app on physical devices, improving terminal and workspace behavior, and tightening the AI/MCP workflows. A production-signed build will follow when the signing and release process is ready.
+
+There are no promised delivery dates. Progress will be recorded in the roadmap and in future tagged releases.
