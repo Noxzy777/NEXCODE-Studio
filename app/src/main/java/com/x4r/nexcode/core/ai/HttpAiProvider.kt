@@ -4,6 +4,8 @@ import com.x4r.nexcode.core.providers.ProviderConfig
 import com.x4r.nexcode.core.providers.ProviderKind
 import com.x4r.nexcode.core.tools.SecretRedactor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.InternalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -100,6 +102,7 @@ class HttpAiProvider(
             config.kind == ProviderKind.OPENAI_COMPATIBLE ||
             (config.kind == ProviderKind.OLLAMA && config.baseUrl.trimEnd('/').endsWith("/v1"))
 
+    @OptIn(InternalCoroutinesApi::class)
     override suspend fun generateToolTurn(
         request: AiRequest,
         tools: List<AiToolDefinition>,
@@ -121,8 +124,13 @@ class HttpAiProvider(
                 val connection = openConnection(config.baseUrl.trimEnd('/') + "/chat/completions")
                 // HttpURLConnection reads are blocking. Disconnect the socket
                 // when this coroutine is cancelled or the total request times out.
-                val cancellationHandle = currentCoroutineContext()[kotlinx.coroutines.Job]
-                    ?.invokeOnCompletion { cause -> if (cause != null) connection.disconnect() }
+                val cancellationHandle = currentCoroutineContext()[Job]
+                    ?.invokeOnCompletion(
+                        onCancelling = true,
+                        invokeImmediately = true
+                    ) { cause ->
+                        if (cause != null) connection.disconnect()
+                    }
                 try {
                     connection.setRequestProperty("Accept", "application/json")
                     if (apiKey != null) connection.setRequestProperty("Authorization", "Bearer $apiKey")
