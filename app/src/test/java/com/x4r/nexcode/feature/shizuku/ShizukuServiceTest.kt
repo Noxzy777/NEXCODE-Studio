@@ -256,15 +256,19 @@ class ShizukuServiceTest {
 
     @Test fun `exec identity probe is exempt from validation`() {
         val (service, _) = serviceFixture()
-        // The probe is ["/system/bin/sh", "-c", "id -u"]: on the JVM host
-        // /system/bin/sh does not exist, so the launch fails — but it must
-        // fail at LAUNCH (exit=-1 from executeTracked), not at validation.
-        // Validation would reject it as inline code; the probe bypass is
-        // what lets the app's pause-state liveness check through.
+        // The probe is ["/system/bin/sh", "-c", "id -u"] and is intentionally
+        // exempt from the ordinary command/cwd policy. The test may run on
+        // either an Android host (where /system/bin/sh exists and the probe
+        // succeeds) or a desktop JVM host (where launch fails). Both outcomes
+        // prove the request passed validation; a policy-denial response does not.
         val result = service.exec(arrayOf("/system/bin/sh", "-c", "id -u"), null, null, 4096, 5_000)
         assertNotNull(result)
-        assertTrue(result.startsWith("exit=-1"))
-        assertTrue("probe must reach the launcher, not the validator", result.contains("failed to launch"))
+        assertFalse("identity probe must bypass command validation", result.contains("Blocked:"))
+        assertFalse("identity probe must bypass the ordinary cwd requirement", result.contains("Working directory is required"))
+        assertTrue(
+            "probe should either run or reach the platform launcher: $result",
+            result.startsWith("exit=0") || result.contains("failed to launch")
+        )
     }
 
     // ---- H-05: detached log root -------------------------------------------
