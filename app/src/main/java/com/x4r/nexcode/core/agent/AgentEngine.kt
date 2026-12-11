@@ -248,10 +248,13 @@ class AgentEngine(
         call: AiToolCall,
         registration: ToolRegistration,
     ): String {
-        val nameRequiresApproval = isMutatingToolName(call.name)
+        // Only the explicit read-only allowlist bypasses confirmation.
+        // New tools default to approval-required, even if their registry
+        // metadata accidentally omits the flag.
+        val readOnlyTool = call.name.lowercase() in READ_ONLY_TOOL_NAMES
         val requiresApproval = registration.requiresApproval ||
             registration.isDestructive ||
-            nameRequiresApproval
+            !readOnlyTool
 
         if (requiresApproval) {
             state.set(AgentEngineState.WAITING_APPROVAL.ordinal)
@@ -261,7 +264,7 @@ class AgentEngine(
                     toolName = registration.name,
                     argumentsJson = call.argumentsJson,
                     requiresApproval = true,
-                    isDestructive = registration.isDestructive || nameRequiresApproval,
+                    isDestructive = registration.isDestructive || !readOnlyTool,
                 )
             ) ?: false
             currentCoroutineContext().ensureActive()
@@ -301,14 +304,11 @@ class AgentEngine(
         return result.take(contentLimit) + marker.take(limit)
     }
 
-    private fun isMutatingToolName(name: String): Boolean {
-        val lower = name.lowercase()
-        val mutatingPrefixes = listOf(
-            "write_", "create_", "rename_", "delete_", "remove_", "move_",
-            "edit_", "patch_", "apply_", "update_", "truncate_", "format_",
-            "install_", "uninstall_", "build_", "run_", "execute_", "shell_",
-        )
-        return mutatingPrefixes.any { lower.startsWith(it) }
+    private companion object {
+        // All registered tools require explicit approval unless they are
+        // explicitly classified here as non-mutating. This avoids relying
+        // on tool-name prefixes that a future mutating tool could bypass.
+        val READ_ONLY_TOOL_NAMES = setOf("read_file", "list_files")
     }
 
     fun stop() {

@@ -134,10 +134,17 @@ class AgentEngineTest {
     @Test
     fun approvalRequestContainsCorrectInformationForDestructiveTool() = runBlocking {
         val provider = FakeAiProvider().apply {
-            responseToReturn = AiToolTurnResponse(
-                text = "Vou escrever arquivo.",
-                toolCalls = listOf(call("write_file")),
-                finishReason = "tool_calls",
+            responses = listOf(
+                AiToolTurnResponse(
+                    text = "Vou escrever arquivo.",
+                    toolCalls = listOf(call("write_file")),
+                    finishReason = "tool_calls",
+                ),
+                AiToolTurnResponse(
+                    text = "A operação foi recusada.",
+                    toolCalls = emptyList(),
+                    finishReason = "stop",
+                ),
             )
         }
         val registry = ToolRegistry(
@@ -258,6 +265,36 @@ class AgentEngineTest {
         val toolResult = provider.historySnapshots[1].last()
         assertEquals("call_1", toolResult.toolCallId)
         assertTrue(toolResult.content.contains("não aprovada"))
+    }
+
+    @Test
+    fun allToolsOutsideReadOnlyAllowlistRequireApprovalByDefault() = runBlocking {
+        var executed = false
+        var approvalRequested = false
+        val provider = FakeAiProvider().apply {
+            responses = listOf(
+                AiToolTurnResponse("Executar operação.", listOf(call("custom_mutation")), "tool_calls"),
+                AiToolTurnResponse("Operação recusada.", emptyList(), "stop"),
+            )
+        }
+        val registry = ToolRegistry(
+            mapOf(
+                "custom_mutation" to tool("custom_mutation", execute = {
+                    executed = true
+                    ToolResult.Ok("changed")
+                })
+            )
+        )
+        val engine = AgentEngine(provider, registry)
+        engine.setOnApprovalRequest { request ->
+            approvalRequested = request.isDestructive && request.requiresApproval
+            false
+        }
+
+        engine.run("Execute operação", "Contexto")
+
+        assertTrue(approvalRequested)
+        assertFalse(executed)
     }
 
     @Test
