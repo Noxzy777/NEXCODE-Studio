@@ -265,7 +265,7 @@ fun AssistantPanel(
                             Text(
                                 when {
                                     isAgentApplying -> "Gravando alterações aprovadas…"
-                                    isAgentRunning -> "Analisando o workspace e preparando diffs…"
+                                    isAgentRunning -> "Agente trabalhando no workspace…"
                                     else -> "Gerando resposta…"
                                 },
                                 color = NexcodePalette.TextSecondary,

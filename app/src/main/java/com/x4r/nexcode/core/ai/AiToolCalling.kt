@@ -128,7 +128,9 @@ object OpenAiToolProtocol {
                 }
             }
         }
-        messages.put(JSONObject().put("role", "user").put("content", request.prompt))
+        request.prompt.takeIf { it.isNotBlank() }?.let {
+            messages.put(JSONObject().put("role", "user").put("content", it))
+        }
 
         val toolArray = JSONArray().apply {
             tools.forEach { tool ->

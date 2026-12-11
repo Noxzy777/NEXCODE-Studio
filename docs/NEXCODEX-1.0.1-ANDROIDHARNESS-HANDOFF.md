@@ -2,6 +2,29 @@
 
 **Purpose:** continue the 1.0.1 work from this branch. This is a factual handoff, not a release claim.
 
+## Current branch status — 2026-12-10
+
+This section supersedes older statements below where they say that the tool-calling agent is not yet integrated.
+
+After the AndroidHarness commit `5d4886b`, the branch has been extended with the following work:
+
+- Repaired the agent conversation loop so assistant tool calls and each matching tool result retain the original `tool_call_id`.
+- Replaced the detached cancellation job with cancellation of the coroutine that owns the agent run.
+- Changed mutation approval to a suspending decision and connected it to an explicit Compose approval dialog.
+- Connected the native tool-calling path to `NexcodeViewModel` and the NEXCODEX panel for OpenAI, OpenAI-compatible providers, and Ollama configured with `/v1`. Providers without this protocol retain the existing reviewed-diff path.
+- Added workspace tools for listing/reading files, writing files, creating directories, renaming files within the same directory, and deleting text files. Every mutating tool requires approval in the engine, even if its registry flag is accidentally omitted.
+- Reworked SAF routing to use the selected workspace's actual root document ID and expected tree URI. File mutations re-read and compare SHA-256 snapshots to reject stale writes; direct reads/mutations are blocked for sensitive/excluded paths and likely-secret content.
+- Added checks to avoid overwriting unsaved editor tabs; successful writes refresh clean open tabs.
+- Added a total timeout and bounded response handling for native tool-call HTTP requests.
+- Added focused AgentEngine and AI-protocol unit tests, plus a branch-scoped GitHub Actions verification workflow.
+
+**Verification status:** GitHub Actions run #14 checked out commit `75dc3eaa7b21fd78c8a175683e14dc2401655594` and failed during Android SDK setup, before any Gradle command ran. The cause was the setup action requesting the removed SDK package `tools`. The workflow was corrected to request `platform-tools` only and install the pinned SDK packages explicitly. A new run for the corrected workflow and latest branch commit has not yet been observed through the connected GitHub Actions query. Therefore Kotlin compilation, unit tests, lint, APK assembly, installation, and physical-device behavior remain unverified by ChatGPT. The AndroidHarness report also contains inconsistent test totals; obtain the exact Gradle task output before treating its counts as definitive.
+
+**Known 1.0.1 limitations that still need a decision or implementation:** no shell/command-execution tool is exposed to the agent; folder moves/renames and directory deletion are not supported; native function-calling is not implemented for Anthropic or Ollama's native `/api/chat`; tool-based file mutations do not yet have the same durable multi-file checkpoint/rewind experience as the reviewed-diff path. Do not describe these as implemented.
+
+Do not create a 1.0.2 branch or publish a 1.0.1 release as part of this handoff. Finish and verify this branch first.
+
+
 - Repository: https://github.com/Noxzy777/NEXCODE-Studio
 - Working branch: `nexcodex/1.0.1-agent-foundation`
 - Branch base: `main` at `114736f971f3bcfb3114a1ef94c3bb5fd61d646a`

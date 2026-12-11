@@ -1,6 +1,7 @@
 package com.x4r.nexcode.core.agent
 
 import com.x4r.nexcode.core.ai.AiToolDefinition
+import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 
 class ToolRegistry internal constructor(private val tools: Map<String, ToolRegistration>) {
@@ -52,6 +53,8 @@ fun workspaceToolRegistry(
             } else {
                 try {
                     workspace.readFile(path!!, maxFileBytes).let { ToolResult.Ok(it) }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     ToolResult.Error("Não foi possível ler o arquivo: ${e.message}")
                 }
@@ -73,8 +76,33 @@ fun workspaceToolRegistry(
                     "${if (entry.isDirectory) "dir" else "file"} ${entry.name}"
                 }
                 ToolResult.Ok(if (json.isEmpty()) "(vazio)" else json)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 ToolResult.Error("Não foi possível listar arquivos: ${e.message}")
+            }
+        },
+    )
+
+    tools["create_directory"] = ToolRegistration(
+        name = "create_directory",
+        description = "Cria um diretório dentro do workspace selecionado. Requer aprovação explícita.",
+        parametersJson = """{"type":"object","properties":{"path":{"type":"string","description":"Caminho relativo do novo diretório"}},"required":["path"]}""",
+        requiresApproval = true,
+        isDestructive = true,
+        execute = { args ->
+            val path = parsePathArg(args)
+            if (path.isNullOrBlank()) {
+                ToolResult.Error("Parâmetro 'path' é obrigatório.")
+            } else {
+                try {
+                    workspace.createDirectory(path)
+                    ToolResult.Ok("Diretório criado: $path")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    ToolResult.Error("Não foi possível criar o diretório: ${e.message}")
+                }
             }
         },
     )
@@ -91,12 +119,14 @@ fun workspaceToolRegistry(
                 ToolResult.Error("Parâmetro 'path' é obrigatório.")
             } else {
                 val content = parseContentArg(args)
-                if (content.isNullOrBlank()) {
+                if (content == null) {
                     ToolResult.Error("Parâmetro 'content' é obrigatório.")
                 } else {
                     try {
                         workspace.writeFile(path!!, content!!)
                         ToolResult.Ok("Arquivo gravado: $path")
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         ToolResult.Error("Não foi possível escrever o arquivo: ${e.message}")
                     }
@@ -107,7 +137,7 @@ fun workspaceToolRegistry(
 
     tools["rename_file"] = ToolRegistration(
         name = "rename_file",
-        description = "Renomeia ou move um arquivo no workspace.",
+        description = "Renomeia um arquivo dentro da mesma pasta do workspace. Mover entre pastas não é suportado.",
         parametersJson = """{"type":"object","properties":{"oldPath":{"type":"string","description":"Caminho atual do arquivo"},"newPath":{"type":"string","description":"Novo caminho do arquivo"}},"required":["oldPath","newPath"]}""",
         requiresApproval = true,
         isDestructive = true,
@@ -123,6 +153,8 @@ fun workspaceToolRegistry(
                     try {
                         workspace.renameFile(oldPath!!, newPath!!)
                         ToolResult.Ok("Arquivo renomeado: $oldPath -> $newPath")
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         ToolResult.Error("Não foi possível renomear o arquivo: ${e.message}")
                     }
@@ -145,6 +177,8 @@ fun workspaceToolRegistry(
                 try {
                     workspace.deleteFile(path!!)
                     ToolResult.Ok("Arquivo deletado: $path")
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     ToolResult.Error("Não foi possível deletar o arquivo: ${e.message}")
                 }
@@ -174,7 +208,8 @@ private fun parseOptionalPathArg(args: String): String? {
 
 private fun parseContentArg(args: String): String? {
     return try {
-        JSONObject(args).optString("content").takeIf { it.isNotEmpty() }
+        val obj = JSONObject(args)
+        if (!obj.has("content") || obj.isNull("content")) null else obj.getString("content")
     } catch (_: Exception) {
         null
     }

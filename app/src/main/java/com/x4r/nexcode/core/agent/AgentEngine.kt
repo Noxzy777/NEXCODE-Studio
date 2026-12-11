@@ -10,7 +10,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -50,7 +49,7 @@ class AgentEngine(
 
     private val state = AtomicInteger(AgentEngineState.IDLE.ordinal)
     private val currentJob = ConcurrentHashMap<String, Job>(1)
-    private var onApprovalRequest: ((AgentApprovalRequest) -> Boolean)? = null
+    private var onApprovalRequest: (suspend (AgentApprovalRequest) -> Boolean)? = null
     private var onToolResult: ((String, String) -> Unit)? = null
     private var onTurnComplete: ((AgentEngineResult) -> Unit)? = null
 
@@ -63,7 +62,7 @@ class AgentEngine(
             return s == AgentEngineState.RUNNING || s == AgentEngineState.WAITING_APPROVAL
         }
 
-    fun setOnApprovalRequest(callback: (AgentApprovalRequest) -> Boolean) {
+    fun setOnApprovalRequest(callback: suspend (AgentApprovalRequest) -> Boolean) {
         onApprovalRequest = callback
     }
 
@@ -95,9 +94,7 @@ class AgentEngine(
         currentJob["main"] = job
 
         return try {
-            coroutineScope {
-                executeLoop(goal, initialContext)
-            }
+            executeLoop(goal, initialContext)
         } catch (e: CancellationException) {
             state.set(AgentEngineState.CANCELLED.ordinal)
             AgentEngineResult(
@@ -109,8 +106,8 @@ class AgentEngine(
             state.set(AgentEngineState.FAILED.ordinal)
             AgentEngineResult(
                 state = AgentEngineState.FAILED,
-                message = "Erro durante a execução: ${e.message}",
-                error = e.message,
+                message = "Erro durante a execução: ${e.message ?: e.javaClass.simpleName}",
+                error = e.message ?: e.javaClass.simpleName,
             )
         } finally {
             currentJob.remove("main")
@@ -136,17 +133,15 @@ class AgentEngine(
 
             val messages = buildMessages(goal, context)
 
-            val turnResponse = withContext(Dispatchers.Default) {
-                provider.generateToolTurn(
-                    request = AiRequest(
-                        prompt = goal,
-                        systemInstruction = "Você é um agente de programação NEXCODE. Use as ferramentas disponíveis para ajudar o usuário.",
-                        context = listOf(context),
-                    ),
-                    tools = registry.definitions(),
-                    history = messages,
-                )
-            }
+            val turnResponse = provider.generateToolTurn(
+                request = AiRequest(
+                    prompt = goal,
+                    systemInstruction = "Você é um agente de programação NEXCODE. Use as ferramentas disponíveis para ajudar o usuário.",
+                    context = listOf(context),
+                ),
+                tools = registry.definitions(),
+                history = messages,
+            )
 
             if (turnResponse.toolCalls.isEmpty()) {
                 return AgentEngineResult(
@@ -187,9 +182,7 @@ class AgentEngine(
                 }
 
                 state.set(AgentEngineState.RUNNING.ordinal)
-                val result = withContext(Dispatchers.Default) {
-                    registration.execute(call.argumentsJson)
-                }
+                val result = registration.execute(call.argumentsJson)
 
                 val resultJson = when (result) {
                     is ToolResult.Ok -> result.resultJson

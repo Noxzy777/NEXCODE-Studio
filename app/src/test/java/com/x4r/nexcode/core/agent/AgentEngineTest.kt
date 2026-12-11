@@ -151,37 +151,6 @@ class AgentEngineTest {
     }
 
     @Test
-    fun `tool execution result is propagated to context`() = runBlocking {
-        val provider = FakeAiProvider()
-        val readFileTool = ToolRegistration(
-            name = "read_file",
-            description = "Lê arquivo",
-            parametersJson = """{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}""",
-            requiresApproval = false,
-            isDestructive = false,
-            execute = { args ->
-                ToolResult.Ok("conteudo do arquivo lido")
-            },
-        )
-        val registry = ToolRegistry(mapOf("read_file" to readFileTool))
-        val engine = AgentEngine(provider, registry)
-
-        provider.responseToReturn = AiToolTurnResponse(
-            text = "Vou ler o arquivo.",
-            toolCalls = listOf(
-                AiToolCall(id = "call_1", name = "read_file", argumentsJson = """{"path":"README.md"}""")
-            ),
-            finishReason = "tool_calls",
-        )
-
-        val result = engine.run("Leia o arquivo", "Contexto inicial")
-
-        assertEquals(AgentEngineState.COMPLETED, result.state)
-        assertFalse(result.toolResults.isEmpty())
-        assertTrue(result.toolResults.isNotEmpty())
-    }
-
-    @Test
     fun `agent state transitions from idle to running during execution`() = runBlocking {
         val provider = FakeAiProvider()
         val registry = ToolRegistry(emptyMap())

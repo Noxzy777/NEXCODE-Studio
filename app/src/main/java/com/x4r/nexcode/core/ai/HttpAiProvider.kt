@@ -4,6 +4,8 @@ import com.x4r.nexcode.core.providers.ProviderConfig
 import com.x4r.nexcode.core.providers.ProviderKind
 import com.x4r.nexcode.core.tools.SecretRedactor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.InternalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -100,6 +102,7 @@ class HttpAiProvider(
             config.kind == ProviderKind.OPENAI_COMPATIBLE ||
             (config.kind == ProviderKind.OLLAMA && config.baseUrl.trimEnd('/').endsWith("/v1"))
 
+    @OptIn(InternalCoroutinesApi::class)
     override suspend fun generateToolTurn(
         request: AiRequest,
         tools: List<AiToolDefinition>,
@@ -115,34 +118,52 @@ class HttpAiProvider(
         }
         require(tools.isNotEmpty()) { "Nenhuma ferramenta foi registrada para o agente." }
 
-        val body = OpenAiToolProtocol.buildRequestBody(config.model, request, tools, history)
-        val connection = openConnection(config.baseUrl.trimEnd('/') + "/chat/completions")
         try {
-            connection.setRequestProperty("Accept", "application/json")
-            if (apiKey != null) connection.setRequestProperty("Authorization", "Bearer $apiKey")
-            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            currentCoroutineContext().ensureActive()
-            val status = connection.responseCode
-            if (status !in 200..299) {
-                val detail = readErrorBody(connection)?.let { " " + SecretRedactor.redact(it) }.orEmpty()
-                throw IllegalStateException("HTTP $status do provedor " + config.displayName + "." + detail)
-            }
-            val response = StringBuilder()
-            connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
-                val buffer = CharArray(4_096)
-                while (true) {
-                    currentCoroutineContext().ensureActive()
-                    val count = reader.read(buffer)
-                    if (count < 0) break
-                    if (response.length + count > MAX_TOOL_RESPONSE_CHARS) {
-                        throw IllegalStateException("A resposta de chamadas de ferramentas excedeu o limite permitido e foi interrompida.")
+            withTimeout(MAX_TOOL_REQUEST_TOTAL_MS) {
+                val body = OpenAiToolProtocol.buildRequestBody(config.model, request, tools, history)
+                val connection = openConnection(config.baseUrl.trimEnd('/') + "/chat/completions")
+                // HttpURLConnection reads are blocking. Disconnect the socket
+                // when this coroutine is cancelled or the total request times out.
+                val cancellationHandle = currentCoroutineContext()[Job]
+                    ?.invokeOnCompletion(
+                        onCancelling = true,
+                        invokeImmediately = true
+                    ) { cause ->
+                        if (cause != null) connection.disconnect()
                     }
-                    response.append(buffer, 0, count)
+                try {
+                    connection.setRequestProperty("Accept", "application/json")
+                    if (apiKey != null) connection.setRequestProperty("Authorization", "Bearer $apiKey")
+                    connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                    currentCoroutineContext().ensureActive()
+                    val status = connection.responseCode
+                    if (status !in 200..299) {
+                        val detail = readErrorBody(connection)?.let { " " + SecretRedactor.redact(it) }.orEmpty()
+                        throw IllegalStateException("HTTP $status do provedor " + config.displayName + "." + detail)
+                    }
+                    val response = StringBuilder()
+                    connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                        val buffer = CharArray(4_096)
+                        while (true) {
+                            currentCoroutineContext().ensureActive()
+                            val count = reader.read(buffer)
+                            if (count < 0) break
+                            if (response.length + count > MAX_TOOL_RESPONSE_CHARS) {
+                                throw IllegalStateException("A resposta de chamadas de ferramentas excedeu o limite permitido e foi interrompida.")
+                            }
+                            response.append(buffer, 0, count)
+                        }
+                    }
+                    OpenAiToolProtocol.parseResponse(response.toString())
+                } finally {
+                    cancellationHandle?.dispose()
+                    connection.disconnect()
                 }
             }
-            OpenAiToolProtocol.parseResponse(response.toString())
-        } finally {
-            connection.disconnect()
+        } catch (error: TimeoutCancellationException) {
+            throw IllegalStateException(
+                "A chamada de ferramenta excedeu o limite de ${MAX_TOOL_REQUEST_TOTAL_MS / 1000} segundos."
+            )
         }
     }
 
@@ -317,6 +338,7 @@ class HttpAiProvider(
          */
         const val MAX_RESPONSE_CHARS = 200_000
         const val MAX_TOOL_RESPONSE_CHARS = 200_000
+        const val MAX_TOOL_REQUEST_TOTAL_MS = 180_000L
         const val MAX_STREAM_TOTAL_MS = 600_000L
     }
 }

@@ -648,9 +648,10 @@ class WorkspaceRepository(context: Context) {
         queryDocument(documentUri, treeUri)
     }
 
-    suspend fun createTextFile(parentDocumentId: String, rawName: String): WorkspaceEntry = withContext(Dispatchers.IO) {
+    suspend fun createTextFile(parentDocumentId: String, rawName: String, expectedTreeUri: Uri? = null): WorkspaceEntry = withContext(Dispatchers.IO) {
         val name = WorkspaceFileRules.validateName(rawName)
         val treeUri = requiredTreeUri()
+        requireExpectedTree(treeUri, expectedTreeUri)
         val parentUri = documentUri(treeUri, parentDocumentId)
         val parent = queryDocument(parentUri, treeUri)
         if (!parent.isDirectory || !parent.canCreateChildren) throw WorkspaceException("Esta pasta não permite criar itens.")
@@ -660,9 +661,10 @@ class WorkspaceRepository(context: Context) {
         queryDocument(uri, treeUri)
     }
 
-    suspend fun createDirectory(parentDocumentId: String, rawName: String): WorkspaceEntry = withContext(Dispatchers.IO) {
+    suspend fun createDirectory(parentDocumentId: String, rawName: String, expectedTreeUri: Uri? = null): WorkspaceEntry = withContext(Dispatchers.IO) {
         val name = WorkspaceFileRules.validateName(rawName)
         val treeUri = requiredTreeUri()
+        requireExpectedTree(treeUri, expectedTreeUri)
         val parentUri = documentUri(treeUri, parentDocumentId)
         val parent = queryDocument(parentUri, treeUri)
         if (!parent.isDirectory || !parent.canCreateChildren) throw WorkspaceException("Esta pasta não permite criar itens.")
@@ -676,9 +678,10 @@ class WorkspaceRepository(context: Context) {
         queryDocument(uri, treeUri)
     }
 
-    suspend fun rename(documentId: String, parentDocumentId: String, rawNewName: String): WorkspaceEntry = withContext(Dispatchers.IO) {
+    suspend fun rename(documentId: String, parentDocumentId: String, rawNewName: String, expectedTreeUri: Uri? = null): WorkspaceEntry = withContext(Dispatchers.IO) {
         val newName = WorkspaceFileRules.validateName(rawNewName)
         val treeUri = requiredTreeUri()
+        requireExpectedTree(treeUri, expectedTreeUri)
         val originalUri = documentUri(treeUri, documentId)
         val original = queryDocument(originalUri, treeUri)
         if (!original.canRename) throw WorkspaceException("Este provedor não permite renomear este item.")
@@ -689,8 +692,9 @@ class WorkspaceRepository(context: Context) {
         queryDocument(renamedUri, treeUri)
     }
 
-    suspend fun delete(documentId: String) = withContext(Dispatchers.IO) {
+    suspend fun delete(documentId: String, expectedTreeUri: Uri? = null) = withContext(Dispatchers.IO) {
         val treeUri = requiredTreeUri()
+        requireExpectedTree(treeUri, expectedTreeUri)
         val uri = documentUri(treeUri, documentId)
         val metadata = queryDocument(uri, treeUri)
         if (!metadata.canDelete) throw WorkspaceException("Este provedor não permite excluir este item.")
