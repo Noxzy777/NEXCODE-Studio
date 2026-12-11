@@ -100,6 +100,7 @@ object OpenAiToolProtocol {
         }
         history.forEach { message ->
             when (message.role) {
+                "system" -> messages.put(JSONObject().put("role", "system").put("content", message.content))
                 "user" -> messages.put(JSONObject().put("role", "user").put("content", message.content))
                 "assistant" -> {
                     val item = JSONObject().put("role", "assistant")

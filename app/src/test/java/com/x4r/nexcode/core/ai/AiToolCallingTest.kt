@@ -67,6 +67,27 @@ class AiToolCallingTest {
         assertEquals("Inspect the project", messages.getJSONObject(1).getString("content"))
     }
 
+    @Test
+    fun systemMessagesInHistoryAreSerializedInsteadOfDropped() {
+        val body = OpenAiToolProtocol.buildRequestBody(
+            model = "example-model",
+            request = AiRequest(prompt = "", systemInstruction = "Root instruction"),
+            tools = listOf(readFile),
+            history = listOf(
+                AiToolMessage(role = "system", content = "Run only read-only operations."),
+                AiToolMessage(role = "user", content = "Inspect the project")
+            )
+        )
+
+        val messages = body.getJSONArray("messages")
+        assertEquals(3, messages.length())
+        assertEquals("system", messages.getJSONObject(0).getString("role"))
+        assertEquals("Root instruction", messages.getJSONObject(0).getString("content"))
+        assertEquals("system", messages.getJSONObject(1).getString("role"))
+        assertEquals("Run only read-only operations.", messages.getJSONObject(1).getString("content"))
+        assertEquals("user", messages.getJSONObject(2).getString("role"))
+    }
+
     @Test fun `parser extracts assistant text and a valid tool call`() {
         val raw = """
             {
