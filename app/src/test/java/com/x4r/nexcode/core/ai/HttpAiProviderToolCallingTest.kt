@@ -14,6 +14,11 @@ import java.net.InetSocketAddress
 
 /** Provider-level tests for the non-streaming OpenAI-compatible tool-call endpoint. */
 class HttpAiProviderToolCallingTest {
+    private companion object {
+        // Mirrors HttpAiProvider's private provider-boundary response cap.
+        const val EXPECTED_TOOL_RESPONSE_LIMIT = 200_000
+    }
+
     private var server: HttpServer? = null
     private var capturedMethod: String? = null
     private var capturedPath: String? = null
@@ -122,7 +127,7 @@ class HttpAiProviderToolCallingTest {
 
     @Test
     fun oversizedToolResponseIsRejectedAtProviderBoundary() = runBlocking {
-        val oversizedContent = "x".repeat(HttpAiProvider.MAX_TOOL_RESPONSE_CHARS + 128)
+        val oversizedContent = "x".repeat(EXPECTED_TOOL_RESPONSE_LIMIT + 128)
         val response = JSONObject()
             .put(
                 "choices",
