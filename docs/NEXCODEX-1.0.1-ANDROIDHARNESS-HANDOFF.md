@@ -2,27 +2,23 @@
 
 **Purpose:** continue the 1.0.1 work from this branch. This is a factual handoff, not a release claim.
 
-## Current branch status — 2026-12-10
+## Current branch status — 2026-12-11 (independent audit supersedes this section)
 
-This section supersedes older statements below where they say that the tool-calling agent is not yet integrated.
+The independent audit and validation now live in [NEXCODE-1.0.1-INDEPENDENT-AUDIT.md](NEXCODE-1.0.1-INDEPENDENT-AUDIT.md). Use that report as the current source of truth; the older handoff notes below are historical context and must not override it.
 
-After the AndroidHarness commit `5d4886b`, the branch has been extended with the following work:
+Current audited branch tip: \`bf2f3497ee9f03af2b53fb7a0d0bd72c4ba886bb\`.
 
-- Repaired the agent conversation loop so assistant tool calls and each matching tool result retain the original `tool_call_id`.
-- Replaced the detached cancellation job with cancellation of the coroutine that owns the agent run.
-- Changed mutation approval to a suspending decision and connected it to an explicit Compose approval dialog.
-- Connected the native tool-calling path to `NexcodeViewModel` and the NEXCODEX panel for OpenAI, OpenAI-compatible providers, and Ollama configured with `/v1`. Providers without this protocol retain the existing reviewed-diff path.
-- Added workspace tools for listing/reading files, writing files, creating directories, renaming files within the same directory, and deleting text files. Every mutating tool requires approval in the engine, even if its registry flag is accidentally omitted.
-- Reworked SAF routing to use the selected workspace's actual root document ID and expected tree URI. File mutations re-read and compare SHA-256 snapshots to reject stale writes; direct reads/mutations are blocked for sensitive/excluded paths and likely-secret content.
-- Added checks to avoid overwriting unsaved editor tabs; successful writes refresh clean open tabs.
-- Added a total timeout and bounded response handling for native tool-call HTTP requests.
-- Added focused AgentEngine and AI-protocol unit tests, plus a branch-scoped GitHub Actions verification workflow.
+- GitHub Actions \`Android CI\` run #5: success — lint, Kotlin compile, 607 unit tests, test-report upload.
+- GitHub Actions \`Verify NEXCODE 1.0.1\` run #25: success — compile, tests, lint, \`:app:assembleDebug\`, debug-artifact upload.
+- Unit-test report: 607 tests, 0 failures, 0 skipped, 24.814 seconds.
+- Corrected AgentEngine history preservation, real coroutine cancellation, call limits/failure states and fail-closed approval defaults are committed on this branch.
+- Stage 3 is still partial: the native tool-mutation path does not share the durable checkpoint/rewind workflow used by reviewed diffs.
+- SAF routing/editor protections exist, but direct integration tests against a SAF document provider are still missing.
+- Native tool calling is supported for OpenAI, OpenAI-compatible endpoints and Ollama via \`/v1\`; native Anthropic and Ollama \`/api/chat\` tool calling are unsupported.
+- Stage 8 has NOT been executed. CI debug assembly is not a device install or release approval.
 
-**Verification status:** GitHub Actions run #14 checked out commit `75dc3eaa7b21fd78c8a175683e14dc2401655594` and failed during Android SDK setup, before any Gradle command ran. The cause was the setup action requesting the removed SDK package `tools`. The workflow was corrected to request `platform-tools` only and install the pinned SDK packages explicitly. A new run for the corrected workflow and latest branch commit has not yet been observed through the connected GitHub Actions query. Therefore Kotlin compilation, unit tests, lint, APK assembly, installation, and physical-device behavior remain unverified by ChatGPT. The AndroidHarness report also contains inconsistent test totals; obtain the exact Gradle task output before treating its counts as definitive.
+Do not start 1.0.2, modify \`main\`, move tag \`v1.0.0\`, install the APK, or call 1.0.1 finalized. Continue the remaining fixes on \`nexcodex/1.0.1-agent-foundation\`.
 
-**Known 1.0.1 limitations that still need a decision or implementation:** no shell/command-execution tool is exposed to the agent; folder moves/renames and directory deletion are not supported; native function-calling is not implemented for Anthropic or Ollama's native `/api/chat`; tool-based file mutations do not yet have the same durable multi-file checkpoint/rewind experience as the reviewed-diff path. Do not describe these as implemented.
-
-Do not create a 1.0.2 branch or publish a 1.0.1 release as part of this handoff. Finish and verify this branch first.
 
 
 - Repository: https://github.com/Noxzy777/NEXCODE-Studio
