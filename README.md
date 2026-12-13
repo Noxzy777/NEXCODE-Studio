@@ -8,7 +8,7 @@ NEXCODE Studio is a native Android workspace for working with software projects 
 
 The idea is straightforward: make it more practical to inspect, edit, and work on real code projects while away from a desktop. NEXCODE is being built as a mobile development environment with its own workflow—not as a claim that every desktop IDE feature is already available on Android.
 
-> **Current version:** [1.0.0](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0) · **Android:** 8.0+ (API 26) · **License:** All Rights Reserved
+> **Current version:** [1.0.0](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0) · **Android:** 8.0+ (API 26) · **Source:** public for inspection and security audits · **Rights:** All Rights Reserved
 
 
 > **Official download & safety notice**
@@ -121,6 +121,12 @@ These projects influenced NEXCODE in different ways and to different degrees. Ex
 
 Found a bug or have an idea? Open an [issue](https://github.com/Noxzy777/NEXCODE-Studio/issues) with the device model, Android version, steps to reproduce, and relevant logs. Please remove API keys, tokens, personal files, and other private data before sharing logs.
 
-## License
+## Source transparency, audit, and reuse
 
-The source code is publicly viewable for inspection, but NEXCODE Studio is **proprietary and is not open source**. It is marked **All Rights Reserved**. Viewing, downloading, or forking the public repository does not grant permission to copy, reuse, modify, adapt, redistribute, sublicense, sell, or commercially use NEXCODE's original code, documentation, or assets. Reuse requires the copyright holder's prior express written permission. Third-party components remain governed by their own licenses; see [LICENSE](LICENSE) and [Third-party notices](docs/THIRD_PARTY_NOTICES.md).
+The NEXCODE source repository is **publicly available so developers and security reviewers can read, inspect, analyze, and audit the code**, including checking how the app works and reporting potential vulnerabilities. This is source transparency for review and security research.
+
+A clarification about terminology: the project may be described informally as having **open source code for inspection**, but it is not distributed under an OSI-approved Open Source license. In the formal licensing sense, “open source” grants rights to reuse and redistribute code; the current project terms do not grant those rights automatically.
+
+The original NEXCODE code, documentation, logo, brand identity, illustrations, screenshots, UI assets, and other original project materials remain protected by **All Rights Reserved**. Reading or auditing them does not grant permission to copy them into another project, modify or adapt them, redistribute them, publish derivative works, or present them as your own. Such reuse requires prior express written permission from the rights holder.
+
+This restriction does not cancel or replace licenses of third-party components. Those components remain governed by their own licenses. See [LICENSE](LICENSE) and [Third-party notices](docs/THIRD_PARTY_NOTICES.md).

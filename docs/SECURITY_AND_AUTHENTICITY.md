@@ -54,9 +54,13 @@ Do not publish API keys, passwords, signing keys, personal data, private project
 
 If GitHub's private vulnerability reporting is enabled, use it. Otherwise, open a minimal issue asking for a private contact method and omit sensitive details. Include the NEXCODE version, Android version, device model, and concise impact description. See [SECURITY.md](../SECURITY.md).
 
-## 6. License and reuse
+## 6. Public source inspection and protected materials
 
-NEXCODE's original source code, documentation, and project assets are proprietary and marked **All Rights Reserved**. The repository is publicly viewable, but NEXCODE is **not open source**. Viewing or downloading the source does not grant permission to copy, reuse, modify, adapt, redistribute, sublicense, sell, or create derivative works. Reuse requires the copyright holder's prior express written permission.
+The repository is public so developers and security reviewers can read, inspect, analyze, and audit the source, including checking implementation details and reporting possible vulnerabilities.
+
+The phrase “open source for inspection” may be used informally to describe this transparency goal. However, it is important to distinguish public source access from a formal OSI-approved Open Source license: the current terms allow inspection and security review, but do not grant general rights to reuse or redistribute original NEXCODE materials.
+
+NEXCODE's original code, documentation, name, logo, brand identity, illustrations, screenshots, UI graphics, and other original project assets are protected by **All Rights Reserved**. Do not copy them into another project, modify or adapt them, redistribute them, or publish derivative works without the rights holder's prior express written permission.
 
 Third-party components remain governed by their own licenses. See [LICENSE](../LICENSE) and [Third-party notices](THIRD_PARTY_NOTICES.md).
 

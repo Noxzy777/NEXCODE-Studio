@@ -14,6 +14,19 @@ The currently published 1.0.0 APK is a DEBUG build, not a production-signed rele
 
 See [the security and authenticity guide](docs/SECURITY_AND_AUTHENTICITY.md) for practical checks and the [security model](docs/SECURITY_MODEL.md) for implementation boundaries.
 
+## Public source inspection and protected materials
+
+The repository is public so developers and security reviewers can read,
+inspect, analyze, and audit the source code and report potential issues.
+This public visibility is intended to support transparency and independent
+review.
+
+Permission to inspect the source does not grant permission to copy, reuse,
+incorporate, modify, adapt, or redistribute NEXCODE's original code,
+documentation, name, logo, artwork, screenshots, UI assets, or other original
+Project Materials. Such reuse requires prior express written permission.
+Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
+
 ## Reporting a vulnerability
 
 Please do not post API keys, passwords, signing keys, private source code, personal information, or full exploit details in a public issue.

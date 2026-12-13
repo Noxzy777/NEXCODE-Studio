@@ -1,27 +1,38 @@
 Copyright (c) 2026 Noxzy777
+All rights reserved.
 
-ALL RIGHTS RESERVED — PROPRIETARY SOFTWARE — NOT OPEN SOURCE
+NEXCODE STUDIO — PUBLIC SOURCE FOR INSPECTION — ALL RIGHTS RESERVED
 
+PUBLIC INSPECTION AND SECURITY REVIEW
 
-NEXCODE Studio's original source code, original project documentation, and
-original project assets (collectively, the "Project Materials") are
-proprietary.
+The NEXCODE Studio source repository is intentionally public so that people can
+read, inspect, analyze, and audit the source code, including for security
+research and vulnerability review. This permission includes reporting
+suspected vulnerabilities to the project through the channels described in
+SECURITY.md.
 
-No license or other permission is granted to any person to use, reproduce,
-copy, modify, adapt, merge, publish, distribute, sublicense, sell, or create
-derivative works from the Project Materials, in whole or in part, except
-with the copyright holder's prior express written permission.
+LIMITS ON REUSE
 
-The repository is public so that the project can be inspected. Public visibility,
-viewing, downloading, or the technical ability to fork the repository does not
-grant a license or permission to reuse the Project Materials. In particular,
-there is no permission to copy, reuse, modify, adapt, merge, republish,
-redistribute, sublicense, sell, or create derivative works without the
-copyright holder's prior express written permission.
+Public access and permission to inspect the source do not grant permission to
+copy, incorporate, modify, adapt, publish, distribute, sublicense, sell, or
+create derivative works from NEXCODE Studio's original code or other original
+Project Materials without the copyright holder's prior express written
+permission.
 
-NEXCODE Studio is not open source and is not offered under an OSI-approved
-open-source license. This restriction applies only to the original Project
-Materials; it does not override the separate licenses of third-party materials.
+Project Materials include original source code, documentation, product
+identity, name and logo, artwork, illustrations, screenshots, UI graphics,
+and other original project assets. Do not reuse these materials in another
+product, repository, publication, or commercial offering without written
+authorization.
+
+OPEN-SOURCE TERMINOLOGY
+
+The source is public for inspection and audit. However, because reuse and
+redistribution of the original Project Materials are restricted, this
+repository is not offered under an OSI-approved Open Source license. “Open
+source for inspection” may describe the project's transparency goal
+informally; it does not grant the broader reuse rights associated with a
+formal open-source license.
 
 THIRD-PARTY MATERIALS EXCEPTION
 

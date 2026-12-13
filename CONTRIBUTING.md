@@ -35,6 +35,8 @@ Run the relevant tasks and report their actual results:
 
 See [the build guide](docs/BUILD_GUIDE.md) and [testing guide](docs/TESTING.md). If a task cannot run in your environment, include the exact blocker rather than reporting it as passed.
 
-## License and contributions
+## Source review, reuse, and contributions
 
-NEXCODE Studio is currently distributed under an **All Rights Reserved** license and is not an open-source-licensed project. Public visibility of the source does not grant permission to reuse or redistribute it. Discuss proposed code contributions with the maintainer before submitting them.
+The repository is public so people can inspect and audit the source code and report issues. Public access is not a general license to copy, incorporate, modify, adapt, or redistribute NEXCODE's original code, documentation, brand identity, artwork, screenshots, UI assets, or other original materials. Those uses require prior written permission. Third-party components remain under their own licenses.
+
+Discuss proposed code contributions with the maintainer before submitting them. A contribution is not automatically accepted or licensed for reuse until the maintainer confirms the arrangement.
