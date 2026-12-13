@@ -2,6 +2,18 @@
 
 NEXCODE Studio is an Android development workspace with a terminal, project build tools, optional AI providers, and local integrations. Opening a project or running its build scripts can execute code. Treat projects and commands from sources you do not trust with care.
 
+## Official download and payment safety
+
+NEXCODE Studio is free to download and use. The project does not request payment for downloads, activation, unlock codes, subscriptions, or updates. A request for Pix, a paid activation key, or payment to obtain an official copy is not an authorized NEXCODE payment channel.
+
+Use only the APK attached to the [official GitHub Releases page](https://github.com/Noxzy777/NEXCODE-Studio/releases). Do not rely on APKs sent privately, reuploaded to file hosts, or modified by third parties.
+
+Optional AI providers are separate services. Their own subscriptions, API usage charges, quotas, and data policies may apply when you configure them; those are not NEXCODE charges.
+
+The currently published 1.0.0 APK is a DEBUG build, not a production-signed release. Compare its SHA-256 with [SHA256SUMS.txt](SHA256SUMS.txt). A matching hash helps confirm that the file matches the published artifact; it does not prove that the app is free of vulnerabilities or malware. No security certification is claimed.
+
+See [the security and authenticity guide](docs/SECURITY_AND_AUTHENTICITY.md) for practical checks and the [security model](docs/SECURITY_MODEL.md) for implementation boundaries.
+
 ## Reporting a vulnerability
 
 Please do not post API keys, passwords, signing keys, private source code, personal information, or full exploit details in a public issue.

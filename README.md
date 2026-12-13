@@ -10,6 +10,15 @@ The idea is straightforward: make it more practical to inspect, edit, and work o
 
 > **Current version:** [1.0.0](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0) · **Android:** 8.0+ (API 26) · **License:** All Rights Reserved
 
+
+> **Official download & safety notice**
+>
+> NEXCODE Studio is free to download and use. The project does **not** sell activation keys, unlock codes, subscriptions, paid downloads, or paid updates. Do not send money or Pix to anyone claiming to sell, activate, or unlock an official copy of NEXCODE.
+>
+> Download the APK only from the [official GitHub Releases page](https://github.com/Noxzy777/NEXCODE-Studio/releases). Reuploads, mirrors, direct messages, and modified APKs are not verified by the project. The optional AI providers you connect may charge separately under their own plans and billing terms; those charges are not payments to NEXCODE.
+>
+> The published 1.0.0 APK is a **DEBUG build**, not a production-signed build. Its SHA-256 is published in [SHA256SUMS.txt](SHA256SUMS.txt). Matching the hash confirms file identity/integrity against the published value; it is **not** a malware scan or a security certification. Read the [security and authenticity guide](docs/SECURITY_AND_AUTHENTICITY.md) before installing or using untrusted projects.
+
 ## What NEXCODE is for
 
 NEXCODE is aimed at developers who want to manage and edit project folders directly on Android, use a terminal when a task calls for it, connect their preferred AI service, and keep proposed code changes reviewable before they are applied.
@@ -114,4 +123,4 @@ Found a bug or have an idea? Open an [issue](https://github.com/Noxzy777/NEXCODE
 
 ## License
 
-The source code is publicly visible, but NEXCODE Studio is **not currently released under an open-source license**. The project is marked **All Rights Reserved**. Viewing the repository does not grant permission to copy, redistribute, modify, or commercially use the code. See [LICENSE](LICENSE) for the terms.
+The source code is publicly viewable for inspection, but NEXCODE Studio is **proprietary and is not open source**. It is marked **All Rights Reserved**. Viewing, downloading, or forking the public repository does not grant permission to copy, reuse, modify, adapt, redistribute, sublicense, sell, or commercially use NEXCODE's original code, documentation, or assets. Reuse requires the copyright holder's prior express written permission. Third-party components remain governed by their own licenses; see [LICENSE](LICENSE) and [Third-party notices](docs/THIRD_PARTY_NOTICES.md).
