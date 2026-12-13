@@ -8,7 +8,16 @@ NEXCODE Studio is a native Android workspace for working with software projects 
 
 The idea is straightforward: make it more practical to inspect, edit, and work on real code projects while away from a desktop. NEXCODE is being built as a mobile development environment with its own workflow—not as a claim that every desktop IDE feature is already available on Android.
 
-> **Current version:** [1.0.0](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0) · **Android:** 8.0+ (API 26) · **License:** All Rights Reserved
+> **Current version:** [1.0.0](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0) · **Android:** 8.0+ (API 26) · **Source:** public for inspection and security audits · **Rights:** All Rights Reserved
+
+
+> **Official download & safety notice**
+>
+> NEXCODE Studio is free to download and use. The project does **not** sell activation keys, unlock codes, subscriptions, paid downloads, or paid updates. Do not send money or Pix to anyone claiming to sell, activate, or unlock an official copy of NEXCODE.
+>
+> Download the APK only from the [official GitHub Releases page](https://github.com/Noxzy777/NEXCODE-Studio/releases). Reuploads, mirrors, direct messages, and modified APKs are not verified by the project. The optional AI providers you connect may charge separately under their own plans and billing terms; those charges are not payments to NEXCODE.
+>
+> The published 1.0.0 APK is a **DEBUG build**, not a production-signed build. Its SHA-256 is published in [SHA256SUMS.txt](SHA256SUMS.txt). Matching the hash confirms file identity/integrity against the published value; it is **not** a malware scan or a security certification. Read the [security and authenticity guide](docs/SECURITY_AND_AUTHENTICITY.md) before installing or using untrusted projects.
 
 ## What NEXCODE is for
 
@@ -112,6 +121,12 @@ These projects influenced NEXCODE in different ways and to different degrees. Ex
 
 Found a bug or have an idea? Open an [issue](https://github.com/Noxzy777/NEXCODE-Studio/issues) with the device model, Android version, steps to reproduce, and relevant logs. Please remove API keys, tokens, personal files, and other private data before sharing logs.
 
-## License
+## Source transparency, audit, and reuse
 
-The source code is publicly visible, but NEXCODE Studio is **not currently released under an open-source license**. The project is marked **All Rights Reserved**. Viewing the repository does not grant permission to copy, redistribute, modify, or commercially use the code. See [LICENSE](LICENSE) for the terms.
+The NEXCODE source repository is **publicly available so developers and security reviewers can read, inspect, analyze, and audit the code**, including checking how the app works and reporting potential vulnerabilities. This is source transparency for review and security research.
+
+A clarification about terminology: the project may be described informally as having **open source code for inspection**, but it is not distributed under an OSI-approved Open Source license. In the formal licensing sense, “open source” grants rights to reuse and redistribute code; the current project terms do not grant those rights automatically.
+
+The original NEXCODE code, documentation, logo, brand identity, illustrations, screenshots, UI assets, and other original project materials remain protected by **All Rights Reserved**. Reading or auditing them does not grant permission to copy them into another project, modify or adapt them, redistribute them, publish derivative works, or present them as your own. Such reuse requires prior express written permission from the rights holder.
+
+This restriction does not cancel or replace licenses of third-party components. Those components remain governed by their own licenses. See [LICENSE](LICENSE) and [Third-party notices](docs/THIRD_PARTY_NOTICES.md).

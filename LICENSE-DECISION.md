@@ -1,9 +1,9 @@
-# License decision
+# Source access and rights decision
 
-NEXCODE Studio is distributed under the **All Rights Reserved** terms in the repository-root [LICENSE](LICENSE).
+NEXCODE Studio's source repository is intentionally public for reading, inspection, security analysis, and independent audit. Anyone may review the source and report vulnerabilities or other findings through the project's published channels.
 
-The source is publicly viewable, but the project has not been released under an OSI-approved open-source license. Access to the repository does not grant permission to copy, modify, redistribute, sublicense, or commercially use NEXCODE's original code, documentation, or assets.
+Public source access does not itself grant general reuse rights. NEXCODE's original code, documentation, brand identity, name, logo, artwork, screenshots, UI assets, and other original project materials remain protected under the repository-root [LICENSE](LICENSE). Copying, adapting, incorporating, redistributing, or creating derivative works from those materials requires prior express written permission.
 
-Third-party components remain subject to their own licenses. See [Third-party notices](docs/THIRD_PARTY_NOTICES.md) and the applicable source-file headers.
+The project may be described informally as “open source for inspection” to communicate its transparency goal. For formal licensing classifications, it is source-available for review rather than an OSI-approved Open Source distribution because broad reuse and redistribution rights are not granted.
 
-This decision replaces the earlier, superseded note that the project license had not yet been selected.
+Third-party components remain governed by their respective licenses. See [Third-party notices](docs/THIRD_PARTY_NOTICES.md) and applicable source-file headers.
