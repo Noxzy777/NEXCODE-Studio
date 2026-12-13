@@ -8,6 +8,8 @@ NEXCODE Studio is a native Android workspace for working with software projects 
 
 The idea is straightforward: make it more practical to inspect, edit, and work on real code projects while away from a desktop. NEXCODE is being built as a mobile development environment with its own workflow—not as a claim that every desktop IDE feature is already available on Android.
 
+**Official website:** [NEXCODE Studio](https://noxzy777.github.io/NEXCODE-Studio/)
+
 > **Current version:** [1.0.0](https://github.com/Noxzy777/NEXCODE-Studio/releases/tag/v1.0.0) · **Android:** 8.0+ (API 26) · **Source:** public for inspection and security audits · **Rights:** All Rights Reserved
 
 
