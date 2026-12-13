@@ -1,4 +1,4 @@
-name: Deploy NEXCODE Studio website to GitHub Pages
+name: Publish NEXCODE Studio website
 
 on:
   push:
@@ -12,38 +12,49 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: github-pages
+  group: nexcode-website-publish
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out website source
         uses: actions/checkout@v6
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Prepare website assets
-        run: |
-          mkdir -p website/assets/brand
-          cp docs/assets/nexcode-icon-official.jpg website/assets/brand/nexcode-icon.jpg
-          cp docs/assets/nexcode-promo.jpg website/assets/nexcode-promo.jpg
-
-      - name: Upload website artifact
-        uses: actions/upload-pages-artifact@v4
         with:
-          path: website
+          ref: main
+          path: source
 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Check out publishing branch
+        uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: published
+          fetch-depth: 0
+
+      - name: Sync static website to gh-pages
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p source/website/assets/brand
+          cp source/docs/assets/nexcode-icon-official.jpg source/website/assets/brand/nexcode-icon.jpg
+          cp source/docs/assets/nexcode-promo.jpg source/website/assets/nexcode-promo.jpg
+
+          rsync -a --delete --exclude='.git' source/website/ published/
+
+          cd published
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+
+          if git diff --cached --quiet; then
+            echo "The published site is already up to date."
+            exit 0
+          fi
+
+          git commit -m "Publish NEXCODE website from ${GITHUB_SHA}"
+          git push origin HEAD:gh-pages
